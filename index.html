@@ -7,61 +7,91 @@
 <title>Kenji — voice assistant for macOS</title>
 <meta name="description" content="Kenji turns what you say into terminal commands on your Mac, and runs them only after you say yes.">
 <style>
+  /* Design tokens: "Refined sky". Hairline borders, soft shadows, one yellow accent, 4px spacing grid. */
   :root {
-    --sky1: #8fd3ff; --sky2: #d9f1ff; --ink: #0f2a4f; --muted: #3d5a80;
-    --card: #ffffff; --accent: #f0a500; --accent-dark: #d98e00; --code: #0f2a4f; --code-ink: #e8f3ff;
-    --line: rgba(15, 42, 79, .15); --logo: #0f2a4f;
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sky1: #8fd3ff; --sky2: #e3f4ff; --ink: #0f2a4f; --muted: #4a6380;
+    --card: #ffffff; --surface-2: #f6f9fd; --tint: #eaf3ff; --tint-ink: #1d4f8a;
+    --hairline: #dbe6f2; --control: #7d93ad;
+    --accent: #ffcf33; --accent-hover: #ffc21a; --accent-dark: #d98e00; --accent-ink: #0f2a4f;
+    --code: #0f2a4f; --code-ink: #e8f3ff; --logo: #0f2a4f;
+    --shadow-sm: 0 1px 2px rgba(15, 42, 79, .08), 0 1px 1px rgba(15, 42, 79, .04);
+    --shadow-md: 0 6px 20px rgba(15, 42, 79, .12), 0 1px 3px rgba(15, 42, 79, .06);
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --sky1: #0b1d36; --sky2: #12294a; --ink: #e8f3ff; --muted: #a9c2e0;
-      --card: #172f52; --code: #081427; --code-ink: #e8f3ff; --line: rgba(232, 243, 255, .15); --logo: #ffffff;
+      --sky1: #0b1d36; --sky2: #0f2443; --ink: #e8f3ff; --muted: #a9c2e0;
+      --card: #152c4d; --surface-2: #1a3459; --tint: #1f3d66; --tint-ink: #cfe3ff;
+      --hairline: rgba(232, 243, 255, .12); --control: #7d93ad;
+      --code: #081427; --code-ink: #e8f3ff; --logo: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3); --shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
     }
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; color: var(--ink); background: linear-gradient(180deg, var(--sky1), var(--sky2) 520px) var(--sky2);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; color: var(--ink); background: linear-gradient(180deg, var(--sky1), var(--sky2) 560px) var(--sky2);
+    font: 17px/1.6 var(--font); -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 860px; margin: 0 auto; padding: 0 16px 64px; }
-  header { text-align: center; padding: 64px 0 40px; }
+  main { max-width: 880px; margin: 0 auto; padding: 0 16px 72px; }
+  header { text-align: center; padding: 80px 0 48px; }
   .logo {
-    margin: 0; transform: rotate(-2deg); color: var(--logo); letter-spacing: 2px;
-    font: 900 clamp(56px, 16vw, 104px)/1 "Arial Black", "Helvetica Neue", Arial, sans-serif;
-    text-shadow: 2px 2px 0 var(--accent), 4px 4px 0 var(--accent), 6px 6px 0 var(--accent-dark),
-                 8px 8px 0 var(--accent-dark), 0 16px 24px rgba(15, 42, 79, .35);
+    margin: 0; color: var(--logo); letter-spacing: .02em;
+    font: 900 clamp(56px, 15vw, 96px)/1 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+    text-shadow: 3px 3px 0 var(--accent), 5px 5px 0 var(--accent-dark), 0 14px 28px rgba(15, 42, 79, .22);
   }
-  .tagline { font-size: clamp(19px, 4vw, 23px); max-width: 600px; margin: 20px auto 28px; color: var(--ink); }
+  .tagline { font-size: clamp(18px, 3.6vw, 21px); line-height: 1.55; max-width: 34em; margin: 22px auto 30px; color: var(--ink); }
   .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .btn {
-    display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none;
-    border: 3px solid var(--ink); color: var(--ink); background: var(--card);
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 16px;
+    text-decoration: none; border: 1px solid var(--control); color: var(--ink); background: var(--card); box-shadow: var(--shadow-sm);
+    transition: background-color .14s var(--ease), box-shadow .14s var(--ease), transform .14s var(--ease);
   }
-  .btn.primary { background: var(--accent); color: #0f2a4f; border-color: #0f2a4f; }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  section { background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 24px; margin: 24px 0; }
-  h2 { margin: 0 0 12px; font-size: 24px; }
-  h3 { margin: 0 0 4px; font-size: 18px; }
+  .btn svg { width: 18px; height: 18px; transition: transform .14s var(--ease); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: rgba(15, 42, 79, .18); }
+  @media (hover: hover) {
+    .btn.primary:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
+    .btn:hover svg { transform: translateX(3px); }
+  }
+  .btn:active { transform: translateY(1px) scale(.98); box-shadow: none; }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--accent); }
+  section { background: var(--card); border: 1px solid var(--hairline); border-radius: 20px; padding: 28px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+  h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.3; font-weight: 750; letter-spacing: -.015em; }
+  h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.35; font-weight: 700; }
   p { margin: 0 0 12px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .grid div { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .emoji { font-size: 28px; line-height: 1; display: block; margin-bottom: 8px; }
-  ol, ul { margin: 0; padding-left: 22px; }
-  li { margin: 6px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid > div { padding: 18px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface-2);
+    transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease); }
+  @media (hover: hover) { .grid > div:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--control); } }
+  .grid p { margin: 0; font-size: 15.5px; color: var(--muted); }
+  .icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 12px; border-radius: 10px;
+    background: var(--tint); color: var(--tint-ink); }
+  .icon svg { width: 22px; height: 22px; }
+  ol, ul { margin: 0; padding-left: 0; list-style: none; }
+  li { position: relative; margin: 10px 0; padding-left: 30px; }
+  li::before { content: ""; position: absolute; left: 4px; top: .5em; width: 12px; height: 7px; border-left: 2.5px solid var(--tint-ink);
+    border-bottom: 2.5px solid var(--tint-ink); transform: rotate(-45deg); }
   .chat { display: grid; gap: 10px; }
-  .say { max-width: 85%; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--ink); }
-  .you { justify-self: end; background: var(--sky2); }
-  .kenji { background: var(--card); }
+  .say { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 16px; line-height: 1.5; }
+  .you { justify-self: end; background: var(--ink); color: var(--card); border-bottom-right-radius: 4px; }
+  .kenji { background: var(--surface-2); border: 1px solid var(--hairline); border-bottom-left-radius: 4px; }
+  .kenji code { padding: 2px 6px; border-radius: 6px; background: var(--code); color: var(--code-ink); }
   pre {
     background: var(--code); color: var(--code-ink); border-radius: 12px; padding: 14px 16px;
-    overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 8px 0 12px;
+    overflow-x: auto; font: 14px/1.5 var(--mono); margin: 8px 0 12px;
   }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
-  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+  code { font-family: var(--mono); font-size: .88em; }
+  kbd { border: 1px solid var(--hairline); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font-size: .9em; }
   .note { color: var(--muted); font-size: 15px; }
-  footer { text-align: center; color: var(--muted); font-size: 15px; }
-  footer a, section a { color: inherit; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 32px; }
+  footer a, section a { color: inherit; text-underline-offset: 3px; }
+  section a { font-weight: 600; }
+  @media (max-width: 480px) {
+    header { padding: 56px 0 36px; }
+    section { padding: 22px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -70,7 +100,7 @@
     <h1 class="logo">KENJI</h1>
     <p class="tagline">A voice assistant for your Mac. Say what you want done; Kenji shows the terminal command and runs it only after you say <strong>“yes”</strong>.</p>
     <div class="buttons">
-      <a class="btn primary" href="gilberto/">Meet the creator 🏛️</a>
+      <a class="btn primary" href="gilberto/">Meet the creator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </header>
 
@@ -87,10 +117,10 @@
   <section aria-labelledby="features">
     <h2 id="features">What Kenji does</h2>
     <div class="grid">
-      <div><span class="emoji" aria-hidden="true">🎙️</span><h3>Listens on your Mac</h3><p>Speech is transcribed locally with Whisper. Your voice never leaves the computer.</p></div>
-      <div><span class="emoji" aria-hidden="true">✅</span><h3>Asks before acting</h3><p>Every command is shown first. Deleting, moving, installing, <code>sudo</code> and network commands are flagged as risky.</p></div>
-      <div><span class="emoji" aria-hidden="true">🧪</span><h3>Smart mode</h3><p>Kenji becomes a curious scientist who researches your question on the web and cites his sources.</p></div>
-      <div><span class="emoji" aria-hidden="true">🏛️</span><h3>Socratic mode</h3><p>He questions your ideas one step at a time, then sums up what you discovered.</p></div>
+      <div><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></span><h3>Listens on your Mac</h3><p>Speech is transcribed locally with Whisper. Your voice never leaves the computer.</p></div>
+      <div><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>Asks before acting</h3><p>Every command is shown first. Deleting, moving, installing, <code>sudo</code> and network commands are flagged as risky.</p></div>
+      <div><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v6.5L4.6 18.2A2.5 2.5 0 0 0 6.8 22h10.4a2.5 2.5 0 0 0 2.2-3.8L14 8.5V2"/><path d="M7 15h10"/></svg></span><h3>Smart mode</h3><p>Kenji becomes a curious scientist who researches your question on the web and cites his sources.</p></div>
+      <div><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 10h16M12 3l9 5H3z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/></svg></span><h3>Socratic mode</h3><p>He questions your ideas one step at a time, then sums up what you discovered.</p></div>
     </div>
   </section>
 
