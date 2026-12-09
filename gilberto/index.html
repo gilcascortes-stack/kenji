@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OHqh1r2f7u0PChplvYQ4d6lP8gG73Hktu/H4av1ozdQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OHqh1r2f7u0PChplvYQ4d6lP8gG73Hktu/H4av1ozdQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
@@ -128,7 +129,25 @@
 
   svg.hero-svg { width: 100%; height: var(--hero-h); display: block; overflow: visible; }
   /* Socrates leans slowly toward the visitor. */
-  .holo { --hero-h: min(48vh, 430px); margin-top: 22px; }   /* room between the bubble's tail and his head, even mid-bob */
+  .holo { --hero-h: min(48vh, 430px); margin-top: 22px; }
+  .hero-img { display: block; width: 116%; max-width: none; height: auto; margin: 0 -8%;
+    -webkit-mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%);
+    filter: drop-shadow(0 0 0 transparent); transition: filter .4s; animation: hover-img 4s ease-in-out infinite; }
+  @keyframes hover-img { 50% { transform: translateY(-6px); } }
+  .holo { position: relative; }
+  .holo::before { content: ""; position: absolute; inset: 10% 20%; border-radius: 50%; background: radial-gradient(closest-side, var(--aura), transparent); opacity: 0; transition: opacity .4s; pointer-events: none; }
+  body[data-mood="listening"] .holo::before, body[data-mood="thinking"] .holo::before, body[data-mood="talking"] .holo::before { opacity: .35; }
+  body[data-talking="true"] .hero-img { animation: hover-img 4s ease-in-out infinite, speak .5s ease-in-out infinite alternate; }
+  @keyframes speak { to { scale: 1.015; } }
+  /* stars twinkle around him while he thinks and for a moment after each question */
+  .holo .sparks { position: absolute; inset: 0; pointer-events: none; display: none; }
+  body[data-mood="thinking"] .holo .sparks, body[data-sparkle="on"] .holo .sparks { display: block; }
+  .holo .sparks i { position: absolute; width: 14px; height: 14px; background: #fff6d0;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 1s ease-in-out infinite; }
+  .holo .sparks i:nth-child(1) { left: 22%; top: 12%; } .holo .sparks i:nth-child(2) { left: 74%; top: 18%; animation-delay: .25s; }
+  .holo .sparks i:nth-child(3) { left: 14%; top: 56%; animation-delay: .5s; } .holo .sparks i:nth-child(4) { left: 82%; top: 60%; animation-delay: .75s; }
+  .holo .sparks i:nth-child(5) { left: 50%; top: 4%; width: 10px; height: 10px; animation-delay: .4s; }
+  @keyframes twinkle { 50% { opacity: .15; transform: translateY(-6px) scale(.7); } }   /* room between the bubble's tail and his head, even mid-bob */
   .holo svg.hero-svg { transform-origin: 50% 90%;
     animation: holo-lean 4s ease-in-out infinite; }
   @keyframes holo-lean { 50% { transform: translateY(-4px) scale(1.04); } }
@@ -350,147 +369,7 @@
           <div class="chips" id="next-chips" role="group" aria-label="Next steps"></div>
         </div>
       </div>
-<div class="holo">
-<svg class="hero-svg" viewBox="0 0 300 560" role="img" aria-label="Socrates, an animated philosopher in Greek robes riding a comet">
-      <defs>
-        <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" class="aura-stop" stop-opacity=".95"/>
-          <stop offset="55%" class="aura-stop" stop-opacity=".4"/>
-          <stop offset="100%" class="aura-stop" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="tailGrad" x1="1" y1=".55" x2="0" y2=".2">
-          <stop offset="0" stop-color="#fff6d0" stop-opacity="1"/>
-          <stop offset=".25" stop-color="#ffcf33" stop-opacity=".85"/>
-          <stop offset=".65" stop-color="#a58fff" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#6b4ef0" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="tailGrad2" x1="1" y1=".5" x2="0" y2=".3">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
-          <stop offset=".5" stop-color="#8ff7ff" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#8ff7ff" stop-opacity="0"/>
-        </linearGradient>
-        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
-          <stop offset=".35" stop-color="#ffe27a" stop-opacity=".9"/>
-          <stop offset=".7" stop-color="#ffb84d" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#ffb84d" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <ellipse class="aura" cx="150" cy="280" rx="150" ry="270" fill="url(#auraGrad)"/>
-
-      <g class="char">
-        <!-- the comet he rides: its tail streams behind him to the left -->
-        <g class="comet">
-          <path class="comet-tail" d="M214 486 Q120 484 -96 404 Q10 530 214 534 Z" fill="url(#tailGrad)"/>
-          <path class="comet-tail2" d="M212 498 Q130 496 -20 446 Q70 526 212 524 Z" fill="url(#tailGrad2)"/>
-          <circle cx="214" cy="510" r="44" fill="url(#coreGlow)"/>
-          <circle cx="214" cy="510" r="15" fill="#fffbe8"/>
-          <circle cx="209" cy="505" r="6" fill="#ffffff"/>
-          <g class="tail-sparks" fill="#ffffff">
-            <circle cx="44" cy="478" r="2.4"/><circle cx="-6" cy="452" r="1.7"/><circle cx="110" cy="506" r="2"/>
-            <circle cx="14" cy="482" r="1.3"/><circle cx="-50" cy="430" r="1.5"/>
-          </g>
-        </g>
-
-        <!-- sandalled feet below the robe -->
-        <path class="ink" fill="var(--skin)" d="M106 462 L134 462 L136 496 Q114 504 94 498 Q96 480 106 462 Z"/>
-        <path class="ink" fill="var(--skin)" d="M166 462 L194 462 Q204 480 206 498 Q186 504 164 496 Z"/>
-        <path d="M98 487 L134 485 M166 485 L202 487" stroke="var(--boot)" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M96 499 Q114 506 137 497 M163 497 Q186 506 206 499" stroke="var(--boot)" stroke-width="4" fill="none" stroke-linecap="round"/>
-
-        <!-- chiton: a long white robe with a gold hem -->
-        <path class="ink" fill="var(--gi)" d="M66 230 Q78 202 126 196 L150 222 L174 196 Q222 202 234 230 L244 470 Q150 490 56 470 Z"/>
-        <path class="line" d="M112 320 Q104 400 98 464 M150 322 L150 480 M188 320 Q196 400 202 464" opacity=".3"/>
-        <path fill="var(--belt)" d="M57 455 Q150 475 243 455 L244 470 Q150 490 56 470 Z"/>
-        <path d="M64 463 Q150 482 236 463" stroke="#6e4f17" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
-        <path class="ink" fill="var(--skin)" d="M126 198 L150 236 L174 198 Q150 208 126 198 Z"/>
-        <path class="ink" fill="var(--belt)" stroke-width="2" d="M90 300 Q150 314 210 300 L211 311 Q150 325 89 311 Z"/>
-
-        <!-- himation: the blue mantle over his left shoulder, across the body to the hip -->
-        <path class="ink" fill="var(--himation)" d="M170 196 Q222 198 238 232 L242 300 Q214 336 160 352 Q112 368 98 430 L100 470 L72 466 Q70 380 116 336 Q170 300 196 246 Q192 214 170 196 Z"/>
-        <path d="M226 252 Q202 300 152 330 M120 360 Q98 400 92 452" stroke="var(--himation-shade)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
-        <path fill="var(--belt)" d="M72 457 L100 461 L100 470 L72 466 Z"/>
-
-        <!-- left arm, hand at his side -->
-        <g transform="translate(-14 4) scale(1.06)" style="transform-box: view-box">
-          <path class="ink" fill="var(--gi)" d="M84 208 Q50 218 46 268 L90 276 Q94 242 104 222 Z"/>
-          <path class="ink" fill="var(--skin)" d="M50 262 Q38 300 58 334 L94 332 Q100 294 92 268 Z"/>
-          <path class="line" d="M62 282 Q58 300 66 316" opacity=".6"/>
-          <circle class="ink" cx="77" cy="348" r="18" fill="var(--skin)"/>
-        </g>
-
-        <!-- right arm, under the mantle -->
-        <g class="arm-r">
-          <g transform="translate(-4 4) scale(1.06)">
-          <path class="ink" fill="var(--himation)" d="M216 208 Q250 218 254 268 L210 276 Q206 242 196 222 Z"/>
-          <path class="ink" fill="var(--skin)" d="M250 262 Q262 300 242 334 L206 332 Q200 294 208 268 Z"/>
-          <path class="line" d="M238 282 Q242 300 234 316" opacity=".6"/>
-          <circle class="ink" cx="223" cy="348" r="18" fill="var(--skin)"/>
-          </g>
-        </g>
-
-        <!-- neck -->
-        <path class="ink" fill="var(--skin)" d="M134 168 L128 204 Q150 216 172 204 L166 168 Z"/>
-        <path fill="var(--skin-shade)" d="M134 174 Q150 190 166 174 L167 186 Q150 200 133 186 Z"/>
-        <path class="line" d="M140 190 L144 206 M160 190 L156 206"/>
-
-        <!-- head (scaled to fit the full body) -->
-        <g transform="translate(30 2) scale(.8)">
-          <!-- Socrates: bald dome, white curls and beard, bulging eyes, snub nose -->
-          <g class="socrates-head">
-            <path class="ink" fill="var(--sage)" d="M104 112 Q84 116 86 138 Q76 152 88 164 Q80 180 96 188 L108 186 L106 112 Z"/>
-            <path class="ink" fill="var(--sage)" d="M196 112 Q216 116 214 138 Q224 152 212 164 Q220 180 204 188 L192 186 L194 112 Z"/>
-            <path class="ink" fill="var(--skin)" d="M102 150 Q86 150 90 170 Q94 186 106 184 Z"/>
-            <path class="ink" fill="var(--skin)" d="M198 150 Q214 150 210 170 Q206 186 194 184 Z"/>
-            <path class="ink" fill="var(--skin)" d="M102 140 Q98 72 150 68 Q202 72 198 140 Q202 186 180 208 L166 220 Q150 228 134 220 L120 208 Q98 186 102 140 Z"/>
-            <ellipse cx="130" cy="92" rx="15" ry="7" fill="#fff" opacity=".35" transform="rotate(-22 130 92)"/>
-            <path class="line" d="M124 112 Q150 103 176 112 M131 123 Q150 116 169 123" opacity=".45"/>
-            <path fill="var(--skin-shade)" d="M106 168 Q112 200 130 214 Q118 196 116 170 Z M194 168 Q188 200 170 214 Q182 196 184 170 Z"/>
-
-            <g class="brows">
-              <path class="ink" fill="var(--sage)" d="M108 148 Q122 132 144 143 L141 151 Q126 144 111 155 Z"/>
-              <path class="ink" fill="var(--sage)" d="M192 148 Q178 132 156 143 L159 151 Q174 144 189 155 Z"/>
-            </g>
-            <g class="eyes">
-              <circle class="ink" cx="128" cy="164" r="10" fill="#fff"/>
-              <circle class="ink" cx="172" cy="164" r="10" fill="#fff"/>
-              <circle cx="130" cy="165" r="5" fill="#4a2c1a"/>
-              <circle cx="170" cy="165" r="5" fill="#4a2c1a"/>
-              <circle cx="131.5" cy="163" r="1.6" fill="#fff"/>
-              <circle cx="171.5" cy="163" r="1.6" fill="#fff"/>
-            </g>
-            <g class="eyes-happy">
-              <path class="ink" fill="none" stroke-width="4" d="M118 168 Q128 156 138 168"/>
-              <path class="ink" fill="none" stroke-width="4" d="M162 168 Q172 156 182 168"/>
-            </g>
-
-            <path class="ink" fill="var(--sage)" d="M104 178 Q100 226 118 252 Q126 270 140 274 Q150 284 160 274 Q174 270 182 252 Q200 226 196 178
-              Q188 204 168 200 Q158 196 150 197 Q142 196 132 200 Q112 204 104 178 Z"/>
-            <path class="line" style="stroke: var(--sage-shade)" stroke-width="3"
-              d="M122 222 q7 8 0 16 M150 234 q7 8 0 16 M178 222 q-7 8 0 16 M134 252 q5 6 0 12 M166 252 q-5 6 0 12"/>
-            <g class="mouth-smile">
-              <path class="ink" fill="#7a2e2e" stroke-width="2" d="M139 206 Q150 213 161 206 Q157 216 150 216 Q143 216 139 206 Z"/>
-            </g>
-            <g class="mouth-talk">
-              <ellipse class="ink" cx="150" cy="210" rx="9" ry="7" fill="#5a1f24" stroke-width="2"/>
-            </g>
-            <path class="ink" fill="var(--sage)" d="M124 198 Q138 186 150 193 Q162 186 176 198 Q164 205 150 200 Q136 205 124 198 Z"/>
-            <path class="ink" fill="var(--skin)" stroke-width="2.5" d="M144 166 Q137 182 140 188 Q150 195 160 188 Q163 182 156 166"/>
-            <circle cx="145" cy="187" r="1.8" fill="var(--ink)"/>
-            <circle cx="155" cy="187" r="1.8" fill="var(--ink)"/>
-          </g>
-
-                  </g>
-      </g>
-
-      <g class="sparks" fill="#fff" stroke="var(--ink)" stroke-width="1.5">
-        <path d="M40 120 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z"/>
-        <path d="M258 220 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 Z"/>
-        <path d="M36 300 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 Z"/>
-        <path d="M256 80 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z"/>
-      </g>
-    </svg>
-      </div>
+<div class="holo"><img class="hero-img" src="socrates-comet.jpg" width="1344" height="756" decoding="async" alt="Socrates, smiling and pointing, standing on a glowing comet in space"><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="status" id="status" aria-hidden="true"></div>
       <label class="ask-label" for="question">Your question about Gilberto</label>
       <form class="ask" id="ask" autocomplete="off" aria-label="Ask Socrates">
