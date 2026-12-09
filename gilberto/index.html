@@ -93,11 +93,12 @@
     font: 400 12.5px var(--font); cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease); }
   @media (hover: hover) { .close:hover { color: var(--bone); border-color: var(--bone); } }
   /* entrance: Socrates flies in on his comet, then the speech bubble and question box appear */
-  .stage:not([hidden]) .holo { animation: fly-in 1.15s cubic-bezier(.16, .8, .3, 1) both; }
-  @keyframes fly-in { from { opacity: 0; transform: translate(-300px, 70px) rotate(-12deg) scale(.6); } 70% { opacity: 1; } }
-  .stage:not([hidden]) .bubble-wrap { animation: pop .45s var(--ease) .8s both; transform-origin: 50% 100%; }
+  .stage:not([hidden]) .holo { animation: fly-in 1.6s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 0; }   /* grows downward, away from the bubble */
+  /* he flies in from far away straight toward you, overshoots a little and settles */
+  @keyframes fly-in { from { opacity: 0; transform: perspective(1000px) translateZ(-900px); filter: blur(6px); } 25% { opacity: 1; } 70% { transform: perspective(1000px) translateZ(70px); filter: blur(0); } to { transform: perspective(1000px) translateZ(0); filter: blur(0); } }
+  .stage:not([hidden]) .bubble-wrap { animation: pop .45s var(--ease) 1.2s both; transform-origin: 50% 100%; }
   @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
-  .stage:not([hidden]) .stage-bar, .stage:not([hidden]) .ask-label, .stage:not([hidden]) .ask, .stage:not([hidden]) .tools { animation: fade-up .5s var(--ease) 1s both; }
+  .stage:not([hidden]) .stage-bar, .stage:not([hidden]) .ask-label, .stage:not([hidden]) .ask, .stage:not([hidden]) .tools { animation: fade-up .5s var(--ease) 1.4s both; }
   @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } }
   /* the comet: a flickering tail and drifting sparks */
   .comet-tail { transform-origin: 214px 510px; animation: tail 1.6s ease-in-out infinite alternate; }
@@ -130,15 +131,30 @@
   svg.hero-svg { width: 100%; height: var(--hero-h); display: block; overflow: visible; }
   /* Socrates leans slowly toward the visitor. */
   .holo { --hero-h: min(48vh, 430px); margin-top: 22px; }
-  .hero-img { display: block; width: 116%; max-width: none; height: auto; margin: 0 -8%;
+  .hero { position: relative; width: 116%; margin: 0 -8%; animation: hover-img 4s ease-in-out 1.6s infinite; }   /* floats once he has landed */
+  .hero-img { display: block; width: 100%; max-width: none; height: auto;
     -webkit-mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%);
-    filter: drop-shadow(0 0 0 transparent); transition: filter .4s; animation: hover-img 4s ease-in-out infinite; }
+    filter: drop-shadow(0 0 0 transparent); transition: filter .4s; }
   @keyframes hover-img { 50% { transform: translateY(-6px); } }
   .holo { position: relative; }
   .holo::before { content: ""; position: absolute; inset: 10% 20%; border-radius: 50%; background: radial-gradient(closest-side, var(--aura), transparent); opacity: 0; transition: opacity .4s; pointer-events: none; }
   body[data-mood="listening"] .holo::before, body[data-mood="thinking"] .holo::before, body[data-mood="talking"] .holo::before { opacity: .35; }
-  body[data-talking="true"] .hero-img { animation: hover-img 4s ease-in-out infinite, speak .5s ease-in-out infinite alternate; }
-  @keyframes speak { to { scale: 1.015; } }
+  /* his mouth opens and closes smoothly, at an uneven pace, only while his voice is playing */
+  .hero-mouth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero-mouth .mouth { transform-box: fill-box; transform-origin: 50% 8%; transform: scaleY(0); opacity: 0; }
+  body[data-talking="true"] .hero-mouth .mouth { opacity: 1; animation: talk-mouth 1.8s infinite; }
+  @keyframes talk-mouth {
+    0% { transform: scaleY(.05); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    11% { transform: scaleY(.85); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    22% { transform: scaleY(.3); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    34% { transform: scaleY(1); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    46% { transform: scaleY(.12); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    56% { transform: scaleY(.6); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    66% { transform: scaleY(.2); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    78% { transform: scaleY(.9); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    90% { transform: scaleY(.35); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    100% { transform: scaleY(.05); }
+  }
   /* stars twinkle around him while he thinks and for a moment after each question */
   .holo .sparks { position: absolute; inset: 0; pointer-events: none; display: none; }
   body[data-mood="thinking"] .holo .sparks, body[data-sparkle="on"] .holo .sparks { display: block; }
@@ -369,7 +385,7 @@
           <div class="chips" id="next-chips" role="group" aria-label="Next steps"></div>
         </div>
       </div>
-<div class="holo"><img class="hero-img" src="socrates-comet.jpg" width="1344" height="756" decoding="async" alt="Socrates, smiling and pointing, standing on a glowing comet in space"><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="holo"><div class="hero"><img class="hero-img" src="socrates-thinking.png" width="1344" height="756" decoding="async" alt="Socrates in a white robe and blue sash, hand on his beard, pointing ahead as he rides a glowing comet"><svg class="hero-mouth" viewBox="0 0 1344 756" aria-hidden="true"><g class="mouth"><path d="M742 168 Q752 165.5 762 168 Q761 180 752 181 Q743 180 742 168 Z" fill="#5a1f24" stroke="#3a2418" stroke-width="1.2"/><path d="M745 168.6 Q752 167.2 759 168.6 L758 170.4 Q752 169.4 746 170.4 Z" fill="#f4ede2"/><ellipse cx="752" cy="178" rx="5" ry="2.2" fill="#d9707e"/></g></svg></div><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="status" id="status" aria-hidden="true"></div>
       <label class="ask-label" for="question">Your question about Gilberto</label>
       <form class="ask" id="ask" autocomplete="off" aria-label="Ask Socrates">
