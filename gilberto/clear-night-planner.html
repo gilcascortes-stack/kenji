@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-woqgz3Pc7CufCx430JhuJoCNSnk3FUJ3G0/B1DEtCPo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Clear Night Planner: a stargazing calendar with a cloud forecast, Moon phases, sky events and a live sky chart. Built by Gilberto Castañeda.">
+<title>Clear Night Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Clear Night Planner: "midnight instrument" system.
+     Neutral near-black surfaces, hairline borders, one amber accent kept for selection and focus.
+     Type: Chakra Petch for the title only, Inter for UI, IBM Plex Mono for numbers.
+     Scale 12 / 13 / 15 / 18 / 24 / 40 px. Spacing on a 4px grid. Radius 6 / 12 / pill.
+     Night vision mode swaps every colour token for dim reds. */
+  :root{
+    color-scheme:dark;
+    --bg:#0a0b10;          /* canvas */
+    --panel:#12141b;       /* surface */
+    --panel2:#191c25;      /* raised */
+    --hover:#232733;       /* raised, hovered */
+    --line:#262a36;        /* hairline */
+    --line-strong:#6b7390; /* input borders, 3:1 */
+    --ink:#e6e8ef;
+    --muted:#9097a8;
+    --accent:#f2b45c;
+    --accent-ink:#1d1305;
+    --great:#6fd3a8;
+    --good:#a6d86b;
+    --fair:#e9c45a;
+    --poor:#d9736b;
+    --none:#6b7390;
+    --sky:#07080c;
+    --star:#fff7e0;
+    --font-display:'Chakra Petch',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:40px;
+    --r-sm:6px; --r-md:12px; --r-pill:999px;
+    --ease:cubic-bezier(.2,.7,.2,1); --fast:150ms;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+  }
+  :root[data-red="on"]{
+    --bg:#0d0303;
+    --panel:#180606;
+    --panel2:#220909;
+    --hover:#2c0c0c;
+    --line:#3d1010;
+    --line-strong:#b03b2e;
+    --ink:#ff5a4a;
+    --muted:#e04e40;
+    --accent:#ff3b2b;
+    --accent-ink:#1a0000;
+    --great:#ff6a55;
+    --good:#e04a3a;
+    --fair:#b8382c;
+    --poor:#7a2219;
+    --none:#b03b2e;
+    --sky:#0a0202;
+    --star:#ff6a55;
+    --shadow:none;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-md);line-height:1.55;
+    -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding-block:48px 64px;display:flex;flex-direction:column;gap:24px}
+  h1,h2,h3{margin:0;text-wrap:balance}
+  h2{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em}
+  .label{font-family:var(--font-body);font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  button,select,input{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button,.chip,.ev,.obj,.day{transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease),transform var(--fast) var(--ease)}
+
+  /* header */
+  header.top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-bottom:8px}
+  header.top h1{font-family:var(--font-display);font-size:clamp(32px,5vw,var(--fs-2xl));font-weight:700;letter-spacing:-.01em;line-height:1.1;margin-top:8px}
+  header.top p{margin:8px 0 0;color:var(--muted);max-width:56ch}
+  .loc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field input,.field select{
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 12px;min-height:40px;
+  }
+  .field input[type=number]{width:96px;font-family:var(--font-mono);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+  .btn{
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;min-height:40px;cursor:pointer;font-size:var(--fs-sm);font-weight:500;
+  }
+  .btn:hover{background:var(--hover)}
+  .btn:active{transform:scale(.97)}
+  #red[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+
+  /* best nights strip */
+  .best{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md)}
+  .best .label{margin-right:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;padding:4px 12px;min-height:32px;border-radius:var(--r-pill);border:1px solid var(--line);
+    background:var(--panel2);cursor:pointer;font-size:var(--fs-sm);font-weight:500;
+  }
+  .chip:hover{background:var(--hover)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--none)}
+  .lv4{background:var(--great)} .lv3{background:var(--good)} .lv2{background:var(--fair)} .lv1{background:var(--poor)} .lv0{background:var(--none)}
+
+  /* main grid */
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;min-width:0;box-shadow:var(--shadow)}
+
+  /* calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .cal-nav{display:flex;gap:4px;align-items:center}
+  .cal-nav .btn{min-width:40px;padding-inline:12px}
+  .cal-nav input.btn{font-variant-numeric:tabular-nums}
+  .dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .dow div{font-size:var(--fs-xs);font-weight:500;color:var(--muted);text-align:center;padding-bottom:4px}
+  .day{
+    position:relative;aspect-ratio:1/1.08;max-width:100%;min-width:0;border-radius:var(--r-sm);border:0;background:var(--panel2);
+    cursor:pointer;padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;overflow:hidden;
+  }
+  .day:hover{background:var(--hover)}
+  .day:active{transform:scale(.96)}
+  .day.empty{visibility:hidden}
+  .day.past{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+  .day.past .n span,.day.past .tag{color:var(--muted)}
+  .day.past .n svg,.day.past .bar{opacity:.45}
+  .day.sel{box-shadow:inset 0 0 0 2px var(--accent),0 0 16px rgba(242,180,92,.18)}
+  :root[data-red="on"] .day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+  .day .n{font-family:var(--font-mono);font-size:var(--fs-sm);font-weight:500;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;align-items:center}
+  .day .n svg{width:14px;height:14px;flex:none}
+  .day .bar{height:4px;border-radius:2px;background:var(--none)}
+  .day .tag{font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day.today .n span::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:middle}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:var(--fs-xs);color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+
+  /* night detail */
+  .night h2{font-size:var(--fs-xl);font-weight:600;letter-spacing:-.015em;margin-top:4px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-sm);color:var(--accent-ink)}
+  .pill.lv0{color:var(--bg)}
+  .verdict{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 4px}
+  .verdict p{margin:0;color:var(--muted);font-size:var(--fs-sm)}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  .stat{background:var(--panel2);border-radius:var(--r-sm);padding:12px;min-width:0}
+  .stat .v{font-family:var(--font-mono);font-size:var(--fs-lg);font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat .d{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+  .hourly{margin-top:24px}
+  .hourly svg{width:100%;height:auto;display:block}
+  .note{font-size:var(--fs-xs);color:var(--muted);margin-top:8px}
+
+  /* sky */
+  .sky-wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+  @media (max-width:860px){.sky-wrap{grid-template-columns:minmax(0,1fr)}}
+  .sky-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+  .sky-head h2{margin-top:4px}
+  .sky-head p{margin:4px 0 0;color:var(--muted);font-size:var(--fs-sm);max-width:72ch}
+  canvas#dome{width:100%;max-width:400px;aspect-ratio:1/1;display:block;margin:0 auto}
+  .timebox{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .timebox label{display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:500;color:var(--muted)}
+  .timebox output{color:var(--ink);font-family:var(--font-mono);font-weight:500}
+  input[type=range]{width:100%;accent-color:var(--accent);min-height:24px}
+  .filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;padding:4px;background:var(--panel2);border-radius:var(--r-sm);width:100%}
+  .filters .btn{min-height:32px;padding:4px 12px;background:transparent;border-color:transparent;color:var(--muted)}
+  .filters .btn:hover{color:var(--ink);background:var(--hover)}
+  .filters .btn[aria-pressed="true"]{background:var(--hover);color:var(--ink);border-color:var(--line-strong)}
+  .count{font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px}
+  .objs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:560px;overflow-y:auto;padding-right:4px}
+  .obj{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;
+    padding:12px;border-radius:var(--r-sm);background:var(--panel2);border:1px solid transparent;cursor:pointer;
+  }
+  .obj:hover{background:var(--hover)}
+  .obj.hl{border-color:var(--accent)}
+  .obj .sym{width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .obj .nm{font-weight:600}
+  .obj .ty{font-size:var(--fs-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-left:8px;font-weight:500}
+  .obj .ds{font-size:var(--fs-sm);color:var(--muted);grid-column:2/4}
+  .obj .pos{font-family:var(--font-mono);font-size:var(--fs-xs);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .obj .how{display:block;font-family:var(--font-body);font-size:var(--fs-xs);color:var(--muted)}
+  .empty-msg{padding:16px;text-align:center;color:var(--muted);background:var(--panel2);border-radius:var(--r-sm)}
+
+  /* events */
+  .ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  @media (max-width:860px){.ev-grid{grid-template-columns:minmax(0,1fr)}}
+  .ev-month h3{font-size:var(--fs-sm);font-weight:600;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .ev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .ev{
+    width:100%;display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;text-align:left;cursor:pointer;
+    padding:12px;border-radius:var(--r-sm);background:var(--panel2);border:1px solid transparent;
+  }
+  .ev:hover{background:var(--hover)}
+  .ev:active{transform:scale(.99)}
+  .ev.sel{border-color:var(--accent)}
+  .ev.past .ev-title,.ev.past .ev-day{color:var(--muted)}
+  .ev-date{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);padding-right:12px;color:var(--muted);font-size:var(--fs-xs);font-weight:500;text-transform:uppercase;letter-spacing:.06em;align-self:stretch}
+  .ev-day{font-family:var(--font-mono);font-size:var(--fs-xl);font-weight:500;color:var(--ink);line-height:1.15;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .ev-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ev-kind{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .ev-kind::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted)}
+  .ev-kind.k-moon::before{background:var(--star)} .ev-kind.k-season::before{background:var(--great)} .ev-kind.k-meteor::before{background:var(--fair)} .ev-kind.k-planet::before{background:var(--accent)}
+  .ev-title{font-weight:600;font-size:var(--fs-md)}
+  .ev-when{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--muted)}
+  .ev-desc{font-size:var(--fs-sm);color:var(--muted);margin-top:4px}
+  .ev-sky{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:500;color:var(--ink);margin-top:8px}
+  .season{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+  .season ul{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:var(--fs-sm);display:flex;flex-direction:column;gap:4px}
+  .night-events{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+  .ev-mini{background:var(--panel2);box-shadow:inset 2px 0 0 var(--line-strong);border-radius:var(--r-sm);padding:12px}
+  .ev-mini b{font-weight:600}
+  .ev-mini p{margin:4px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+
+  footer a{color:var(--ink);text-underline-offset:3px}
+  footer{font-size:var(--fs-xs);color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:4px}
+
+  @media (max-width:480px){
+    .wrap{padding-block:24px 48px}
+    .card{padding:16px}
+    .loc{display:grid;grid-template-columns:1fr 1fr;width:100%}
+    .loc .field:first-child,#red{grid-column:1/-1}
+    .field input[type=number]{width:100%}
+    .btn,.field input,.field select,.chip,.filters .btn{min-height:44px}
+    .filters{width:100%}
+    #hour{min-height:44px}
+    .best .label{flex-basis:100%}
+    .day .tag{display:none}
+    .day .n{font-size:var(--fs-xs)}
+    .day .n svg{width:11px;height:11px}
+    .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    button,.chip,.ev,.obj,.day{transition:none}
+    .btn:active,.day:active,.ev:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Stargazing forecast</div>
+      <h1>Clear Night Planner</h1>
+      <p>Which nights this month have a clear sky, how bright the Moon will be, and what you can find overhead.</p>
+    </div>
+    <div class="loc">
+      <div class="field">
+        <label class="label" for="place">Location</label>
+        <select id="place"></select>
+      </div>
+      <div class="field">
+        <label class="label" for="lat">Lat</label>
+        <input id="lat" type="number" step="0.01" min="-90" max="90">
+      </div>
+      <div class="field">
+        <label class="label" for="lon">Lon</label>
+        <input id="lon" type="number" step="0.01" min="-180" max="180">
+      </div>
+      <button class="btn" id="red" aria-pressed="false" title="Turns the page red so it won't ruin your night vision outdoors">Night vision</button>
+    </div>
+  </header>
+
+  <section class="best" aria-label="Best nights ahead" id="best"></section>
+
+  <div class="grid">
+    <section class="card" aria-label="Calendar">
+      <div class="cal-head">
+        <h2 id="monthTitle">October 2026</h2>
+        <div class="cal-nav">
+          <button class="btn" id="prev" aria-label="Previous month">&#8249;</button>
+          <input class="btn" id="pick" type="date" aria-label="Pick a date">
+          <button class="btn" id="next" aria-label="Next month">&#8250;</button>
+        </div>
+      </div>
+      <div class="dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+      <div class="days" id="days"></div>
+      <div class="legend">
+        <span><i class="dot lv4"></i>Excellent</span>
+        <span><i class="dot lv3"></i>Good</span>
+        <span><i class="dot lv2"></i>Fair</span>
+        <span><i class="dot lv1"></i>Poor</span>
+        <span><i class="dot lv0"></i>No forecast yet</span>
+      </div>
+    </section>
+
+    <section class="card night" aria-label="Selected night" id="night"></section>
+  </div>
+
+  <section class="card events" aria-labelledby="evTitle">
+    <div class="sky-head">
+      <div>
+        <div class="label">December 2026 – January 2027</div>
+        <h2 id="evTitle">Upcoming sky events</h2>
+        <p>Meteor showers, bright Moon pairings and planet highlights for Grimsby. Pick one to see that night's forecast.</p>
+      </div>
+    </div>
+    <div class="ev-grid" id="events"></div>
+    <div class="season">
+      <div class="label">All season</div>
+      <ul id="seasonNotes"></ul>
+    </div>
+  </section>
+
+  <section class="card" aria-label="What's up tonight">
+    <div class="sky-head">
+      <div>
+        <h2 id="skyTitle">What's in the sky</h2>
+        <p>Looking straight up: north is at the top, east on the left. Objects at least 10° above the horizon are listed.</p>
+      </div>
+    </div>
+    <div class="sky-wrap">
+      <div>
+        <canvas id="dome" width="800" height="800" aria-label="Sky chart of visible objects"></canvas>
+        <div class="timebox">
+          <label for="hour">Viewing time <output id="hourOut">9:00 PM</output></label>
+          <input type="range" id="hour" min="19" max="29" step="0.5" value="21">
+        </div>
+      </div>
+      <div style="min-width:0">
+        <div class="filters" role="group" aria-label="Filter objects" id="filters">
+          <button class="btn" data-f="all" aria-pressed="true">All</button>
+          <button class="btn" data-f="planet" aria-pressed="false">Moon &amp; planets</button>
+          <button class="btn" data-f="star" aria-pressed="false">Bright stars</button>
+          <button class="btn" data-f="const" aria-pressed="false">Constellations</button>
+          <button class="btn" data-f="deep" aria-pressed="false">Clusters &amp; galaxies</button>
+          <button class="btn" data-f="eye" aria-pressed="false">Naked eye only</button>
+        </div>
+        <div class="count" id="count"></div>
+        <ul class="objs" id="objs"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Cloud forecast: Open-Meteo, fetched Dec 9, 2026 for Grimsby, ON. It covers nights through Dec 23. Nights further out show the Moon phase only.</div>
+    <div>Event dates and times were calculated with PyEphem for Grimsby, in Eastern Standard Time.</div>
+    <div>Star, planet and Moon positions are calculated in your browser for the location above. Planet positions are approximate, good to about a degree.</div>
+    <div>© 2026 Gilberto Castañeda · <a href="./#planner">Back to Gilberto's portfolio</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- data ---------- */
+// Hourly cloud cover % for 8 PM to 4 AM, and max rain chance, keyed by the evening's date.
+var FORECAST = {"2026-12-09":{"c":[100,100,100,100,100,100,100,100,100],"p":2},"2026-12-10":{"c":[100,100,100,100,98,100,98,100,100],"p":2},"2026-12-11":{"c":[8,8,8,12,12,12,12,12,12],"p":1},"2026-12-12":{"c":[100,45,5,90,100,100,100,100,100],"p":2},"2026-12-13":{"c":[100,100,100,100,100,100,100,100,100],"p":63},"2026-12-14":{"c":[100,100,100,100,100,100,100,100,100],"p":35},"2026-12-15":{"c":[77,53,38,42,56,69,82,94,100],"p":4},"2026-12-16":{"c":[85,65,50,45,45,42,28,11,8],"p":14},"2026-12-17":{"c":[100,100,100,100,100,100,100,100,100],"p":11},"2026-12-18":{"c":[100,100,100,100,100,100,100,100,100],"p":2},"2026-12-19":{"c":[100,100,100,100,100,100,100,100,100],"p":6},"2026-12-20":{"c":[95,88,85,91,99,98,76,45,20],"p":23},"2026-12-21":{"c":[7,8,8,8,7,7,9,11,15],"p":18},"2026-12-22":{"c":[27,62,89,99,100,100,100,100,100],"p":12},"2026-12-23":{"c":[22,30,35,27,16,15,38,73,96],"p":20}};
+var FORECAST_LOC = {lat:43.19, lon:-79.56};
+
+var PLACES = [
+  {n:"Grimsby, ON", lat:43.19, lon:-79.56},
+  {n:"Hamilton, ON", lat:43.26, lon:-79.87},
+  {n:"St. Catharines, ON", lat:43.16, lon:-79.24},
+  {n:"Niagara Falls, ON", lat:43.09, lon:-79.08},
+  {n:"Toronto, ON", lat:43.65, lon:-79.38},
+  {n:"Custom", lat:null, lon:null}
+];
+
+// Sky events for Dec 2026 - Jan 2027, keyed by the evening they are best seen. Times are Eastern (EST).
+// Calculated for Grimsby, ON with the PyEphem library.
+var EVENTS = [
+  {k:"2026-12-13", kind:"meteor", t:"Geminids peak", when:"Night of Dec 13–14",
+   d:"The year's richest meteor shower, up to about 120 meteors an hour under a dark sky. The thin crescent Moon sets around 9 PM, so the rest of the night stays dark. Best after 10 PM, when Gemini is high in the east."},
+  {k:"2026-12-17", kind:"planet", t:"Moon near Saturn", when:"Evening of Dec 17",
+   d:"The half-lit Moon sits about 6° from Saturn, both about 40° up in the south after dark. Saturn sets around 1 AM."},
+  {k:"2026-12-21", kind:"season", t:"Winter solstice", when:"Dec 21, 3:49 PM",
+   d:"Winter starts in the Northern Hemisphere, and tonight is the longest night of the year."},
+  {k:"2026-12-21", kind:"moon", t:"Moon meets the Pleiades", when:"Evening of Dec 21",
+   d:"Around 7 PM the bright Moon is only about 1° from the Pleiades, high in the east. Binoculars show both in one view."},
+  {k:"2026-12-21", kind:"meteor", t:"Ursids peak", when:"Night of Dec 21–22",
+   d:"A small shower of about 10 meteors an hour, radiating from near the Little Dipper. This year a 94% lit Moon washes out most of them."},
+  {k:"2026-12-23", kind:"moon", t:"Full Moon (supermoon)", when:"Dec 23, 8:28 PM",
+   d:"Full a few hours before its closest approach to Earth (356,651 km), so it looks slightly bigger and brighter than usual. Often called the Cold Moon."},
+  {k:"2026-12-26", kind:"planet", t:"Moon, Jupiter and Regulus", when:"Night of Dec 26–27",
+   d:"The waning Moon rises in the east in mid-evening with Jupiter a few degrees away and Regulus, the heart of Leo, close by. They draw closer before dawn."},
+  {k:"2026-12-27", kind:"planet", t:"Moon near Mars", when:"Before dawn, Dec 28",
+   d:"Around 6 AM the Moon is about 5° from Mars, high in the south. Mars brightens every week on its way to opposition on Feb 20."},
+  {k:"2027-01-02", kind:"season", t:"Earth closest to the Sun", when:"Jan 2",
+   d:"Perihelion: Earth is about 147.1 million km from the Sun, 5 million km closer than in July. Winter comes from Earth's tilt, not its distance."},
+  {k:"2027-01-03", kind:"meteor", t:"Quadrantids peak", when:"Night of Jan 3–4",
+   d:"Can reach around 100 meteors an hour, but the peak lasts only a few hours. Watch the northeast after midnight. The crescent Moon doesn't rise until about 5:30 AM."},
+  {k:"2027-01-03", kind:"planet", t:"Venus at its farthest from the Sun", when:"Before dawn, Jan 4",
+   d:"Greatest western elongation: Venus is 47° from the Sun. It rises around 4 AM in the southeast and outshines everything except the Moon."},
+  {k:"2027-01-07", kind:"moon", t:"New Moon", when:"Jan 7, 3:24 PM",
+   d:"The darkest evenings of the month. A good week for the Orion Nebula, the Andromeda Galaxy and the Double Cluster."},
+  {k:"2027-01-17", kind:"moon", t:"Moon near the Pleiades", when:"Evening of Jan 17",
+   d:"The gibbous Moon is about 5° from the Pleiades, almost overhead at 9 PM, and closes to 1° before they set after 3 AM."},
+  {k:"2027-01-21", kind:"moon", t:"Full Moon (supermoon)", when:"Full Jan 22, 7:17 AM",
+   d:"Rises at sunset on Jan 21, half a day after its closest approach (357,283 km). Often called the Wolf Moon."},
+  {k:"2027-01-23", kind:"planet", t:"Moon next to Jupiter", when:"Evening of Jan 23",
+   d:"The Moon and Jupiter rise together in the east around 7 PM, under 3° apart. By 10 PM they are about 30° up."}
+];
+var SEASON_NOTES = [
+  "Jupiter (Leo) rises around 9:30 PM in mid-December and 7:30 PM by mid-January. It reaches opposition on Feb 11, 2027.",
+  "Mars, also in Leo, brightens from magnitude 0.2 to −0.8 before its opposition on Feb 20, 2027.",
+  "Saturn is in the south after dusk and sets earlier each week: around 1 AM in mid-December, 11 PM by mid-January.",
+  "Venus is the morning star, rising around 4 AM in the southeast through both months."
+];
+var EVENT_BY_KEY = {};
+EVENTS.forEach(function(e){ (EVENT_BY_KEY[e.k] = EVENT_BY_KEY[e.k] || []).push(e); });
+
+// Peak nights (evening date) of major meteor showers.
+var SHOWERS = {
+  "01-03":"Quadrantids", "04-22":"Lyrids", "05-05":"Eta Aquariids", "07-30":"Delta Aquariids",
+  "08-12":"Perseids", "10-08":"Draconids", "10-21":"Orionids", "11-04":"S. Taurids", "11-11":"N. Taurids",
+  "11-17":"Leonids", "12-13":"Geminids", "12-21":"Ursids"
+};
+
+// type: star | const | deep. ra in hours, dec in degrees. how: eye | bino | scope
+var CATALOG = [
+  {n:"Sirius",t:"star",ra:6.752,dec:-16.716,m:-1.46,how:"eye",d:"Brightest star in the night sky. Twinkles in many colours when low."},
+  {n:"Arcturus",t:"star",ra:14.261,dec:19.182,m:-0.05,how:"eye",d:"Orange giant. Follow the arc of the Big Dipper's handle to find it."},
+  {n:"Vega",t:"star",ra:18.616,dec:38.784,m:0.03,how:"eye",d:"Blue-white star in Lyra, one corner of the Summer Triangle."},
+  {n:"Capella",t:"star",ra:5.278,dec:45.998,m:0.08,how:"eye",d:"Yellow star in Auriga. Rises in the northeast on autumn evenings."},
+  {n:"Rigel",t:"star",ra:5.242,dec:-8.202,m:0.13,how:"eye",d:"Blue supergiant marking Orion's foot."},
+  {n:"Procyon",t:"star",ra:7.655,dec:5.225,m:0.34,how:"eye",d:"The Little Dog star, east of Orion."},
+  {n:"Betelgeuse",t:"star",ra:5.919,dec:7.407,m:0.5,how:"eye",d:"Red supergiant on Orion's shoulder. Its colour is easy to see."},
+  {n:"Altair",t:"star",ra:19.846,dec:8.868,m:0.77,how:"eye",d:"Bottom corner of the Summer Triangle, in Aquila the Eagle."},
+  {n:"Aldebaran",t:"star",ra:4.599,dec:16.509,m:0.85,how:"eye",d:"Orange eye of Taurus the Bull, near the Hyades cluster."},
+  {n:"Antares",t:"star",ra:16.490,dec:-26.432,m:1.06,how:"eye",d:"Red heart of Scorpius. Sits low in the south from Ontario."},
+  {n:"Spica",t:"star",ra:13.420,dec:-11.161,m:0.97,how:"eye",d:"Blue-white star in Virgo."},
+  {n:"Pollux",t:"star",ra:7.755,dec:28.026,m:1.14,how:"eye",d:"The brighter of the Gemini twins."},
+  {n:"Castor",t:"star",ra:7.577,dec:31.888,m:1.58,how:"eye",d:"The other Gemini twin. A telescope splits it into a double."},
+  {n:"Fomalhaut",t:"star",ra:22.961,dec:-29.622,m:1.16,how:"eye",d:"The lonely bright star of the autumn south."},
+  {n:"Deneb",t:"star",ra:20.690,dec:45.280,m:1.25,how:"eye",d:"Tail of Cygnus the Swan, far more luminous than it looks."},
+  {n:"Regulus",t:"star",ra:10.139,dec:11.967,m:1.35,how:"eye",d:"Heart of Leo, at the base of the backwards question mark."},
+  {n:"Polaris",t:"star",ra:2.530,dec:89.264,m:1.98,how:"eye",d:"The North Star. Its height above the horizon equals your latitude."},
+  {n:"Alpheratz",t:"star",ra:0.140,dec:29.090,m:2.06,how:"eye",d:"Corner of the Great Square of Pegasus, shared with Andromeda."},
+  {n:"Algol",t:"star",ra:3.136,dec:40.956,m:2.1,how:"eye",d:"The Demon Star. It dims for about 10 hours every 2.87 days."},
+
+  {n:"Orion",t:"const",ra:5.6,dec:3,m:0.5,how:"eye",d:"The Hunter. Look for three stars in a row for his belt."},
+  {n:"Big Dipper",t:"const",ra:11.3,dec:55,m:1.8,how:"eye",d:"Part of Ursa Major. The two end stars of the bowl point to Polaris."},
+  {n:"Little Dipper",t:"const",ra:15.5,dec:77,m:2,how:"eye",d:"Ursa Minor, with Polaris at the end of the handle. Faint, needs dark skies."},
+  {n:"Cassiopeia",t:"const",ra:1.0,dec:60,m:2.2,how:"eye",d:"A bright W or M shape opposite the Big Dipper across Polaris."},
+  {n:"Cygnus",t:"const",ra:20.6,dec:42,m:1.3,how:"eye",d:"The Northern Cross, flying down the Milky Way."},
+  {n:"Lyra",t:"const",ra:18.8,dec:36,m:0.03,how:"eye",d:"A small parallelogram hanging from Vega."},
+  {n:"Summer Triangle",t:"const",ra:19.5,dec:30,m:0.03,how:"eye",d:"Vega, Deneb and Altair. Still high on early autumn evenings."},
+  {n:"Pegasus",t:"const",ra:23.2,dec:20,m:2.4,how:"eye",d:"The Great Square, the signpost of the autumn sky."},
+  {n:"Andromeda",t:"const",ra:0.8,dec:38,m:2.1,how:"eye",d:"A chain of stars from Pegasus leading toward the Andromeda Galaxy."},
+  {n:"Perseus",t:"const",ra:3.5,dec:45,m:1.8,how:"eye",d:"Between Cassiopeia and the Pleiades. Home of Algol."},
+  {n:"Taurus",t:"const",ra:4.7,dec:18,m:0.85,how:"eye",d:"The Bull: a V of stars with Aldebaran, plus the Pleiades on its shoulder."},
+  {n:"Gemini",t:"const",ra:7.1,dec:22,m:1.14,how:"eye",d:"Two parallel lines of stars ending in Castor and Pollux."},
+  {n:"Auriga",t:"const",ra:6.0,dec:42,m:0.08,how:"eye",d:"A pentagon of stars anchored by Capella."},
+  {n:"Leo",t:"const",ra:10.7,dec:15,m:1.35,how:"eye",d:"A lion with a sickle-shaped head. Best before dawn in autumn."},
+  {n:"Canis Major",t:"const",ra:6.8,dec:-22,m:-1.46,how:"eye",d:"The Great Dog, led by Sirius."},
+  {n:"Scorpius",t:"const",ra:16.9,dec:-30,m:1.06,how:"eye",d:"A curling scorpion, low in the south on summer nights."},
+  {n:"Sagittarius",t:"const",ra:19.0,dec:-28,m:1.8,how:"eye",d:"The Teapot, sitting in the brightest part of the Milky Way."},
+
+  {n:"Andromeda Galaxy (M31)",t:"deep",ra:0.712,dec:41.27,m:3.4,how:"eye",d:"2.5 million light-years away. A faint smudge to the eye on dark nights, an easy target in binoculars."},
+  {n:"Pleiades (M45)",t:"deep",ra:3.79,dec:24.12,m:1.6,how:"eye",d:"The Seven Sisters, a tight dipper-shaped cluster. Beautiful in binoculars."},
+  {n:"Hyades",t:"deep",ra:4.45,dec:15.87,m:0.5,how:"eye",d:"The V-shaped face of Taurus, the nearest open cluster to Earth."},
+  {n:"Orion Nebula (M42)",t:"deep",ra:5.588,dec:-5.39,m:4.0,how:"bino",d:"A glowing cloud where stars are forming, in Orion's sword."},
+  {n:"Double Cluster",t:"deep",ra:2.33,dec:57.13,m:4.3,how:"bino",d:"Two star clusters side by side between Perseus and Cassiopeia."},
+  {n:"Beehive Cluster (M44)",t:"deep",ra:8.67,dec:19.67,m:3.7,how:"bino",d:"A swarm of stars in Cancer, between Gemini and Leo."},
+  {n:"Hercules Cluster (M13)",t:"deep",ra:16.695,dec:36.46,m:5.8,how:"bino",d:"A ball of several hundred thousand stars. A fuzzy dot in binoculars."},
+  {n:"Triangulum Galaxy (M33)",t:"deep",ra:1.564,dec:30.66,m:5.7,how:"bino",d:"A faint face-on spiral. Needs a very dark sky."},
+  {n:"Ring Nebula (M57)",t:"deep",ra:18.893,dec:33.03,m:8.8,how:"scope",d:"A smoke ring left by a dying star, between two stars of Lyra."},
+  {n:"Lagoon Nebula (M8)",t:"deep",ra:18.06,dec:-24.38,m:6.0,how:"bino",d:"A bright nebula just above the spout of the Teapot."}
+];
+
+// JPL approximate Keplerian elements (1800-2050): a, e, I, L, long. peri, long. node and their rates per century.
+var ELEMENTS = {
+  Venus:  [[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+  Earth:  [[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0],[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0]],
+  Mars:   [[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+  Jupiter:[[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+  Saturn: [[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]]
+};
+var PLANET_INFO = {
+  Venus:{m:-4.2,d:"The brightest planet. Never far from the Sun, so look low after sunset or before dawn."},
+  Mars:{m:1.0,d:"The Red Planet. Its steady salmon colour sets it apart from stars."},
+  Jupiter:{m:-2.3,d:"Brighter than any star in the late-night sky. Binoculars show up to four moons."},
+  Saturn:{m:0.8,d:"A steady golden point. Any small telescope shows the rings."}
+};
+
+/* ---------- astronomy ---------- */
+var R = Math.PI/180;
+function norm360(x){ x %= 360; return x < 0 ? x + 360 : x; }
+function jdOf(date){ return date.getTime()/86400000 + 2440587.5; }
+function gmst(jd){ return norm360(280.46061837 + 360.98564736629*(jd - 2451545)); }
+function altAz(raDeg, decDeg, jd, lat, lon){
+  var H = (gmst(jd) + lon - raDeg)*R, d = decDeg*R, p = lat*R;
+  var sinAlt = Math.sin(p)*Math.sin(d) + Math.cos(p)*Math.cos(d)*Math.cos(H);
+  var alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+  var az = Math.atan2(-Math.sin(H)*Math.cos(d), Math.cos(p)*Math.sin(d) - Math.sin(p)*Math.cos(d)*Math.cos(H));
+  return {alt: alt/R, az: norm360(az/R)};
+}
+function eclToEq(lamDeg, betDeg){
+  var e = 23.43928*R, l = lamDeg*R, b = betDeg*R;
+  var ra = Math.atan2(Math.sin(l)*Math.cos(e) - Math.tan(b)*Math.sin(e), Math.cos(l));
+  var dec = Math.asin(Math.sin(b)*Math.cos(e) + Math.cos(b)*Math.sin(e)*Math.sin(l));
+  return {ra: norm360(ra/R), dec: dec/R};
+}
+function sunRaDec(jd){
+  var n = jd - 2451545, L = 280.460 + 0.9856474*n, g = (357.528 + 0.9856003*n)*R;
+  return eclToEq(L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g), 0);
+}
+function moonRaDec(jd){
+  var d = jd - 2451545;
+  var L = 218.316 + 13.176396*d, M = (134.963 + 13.064993*d)*R, F = (93.272 + 13.229350*d)*R;
+  return eclToEq(L + 6.289*Math.sin(M), 5.128*Math.sin(F));
+}
+var SYNODIC = 29.530588853;
+function moonAge(jd){ var a = (jd - 2451550.26) % SYNODIC; return a < 0 ? a + SYNODIC : a; }
+function moonIllum(jd){ return (1 - Math.cos(2*Math.PI*moonAge(jd)/SYNODIC))/2; }
+function moonPhaseName(age){
+  var names = ["New Moon","Waxing crescent","First quarter","Waxing gibbous","Full Moon","Waning gibbous","Last quarter","Waning crescent"];
+  return names[Math.floor(((age/SYNODIC)*8 + 0.5)) % 8];
+}
+function helio(name, T){
+  var el = ELEMENTS[name], v = el[0].map(function(x, i){ return x + el[1][i]*T; });
+  var a = v[0], e = v[1], I = v[2]*R, Lm = v[3], wbar = v[4], Om = v[5];
+  var w = (wbar - Om)*R, M = norm360(Lm - wbar)*R, E = M;
+  for (var k = 0; k < 8; k++) E = E - (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  var xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  var O = Om*R, cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(O), sO = Math.sin(O), cI = Math.cos(I), sI = Math.sin(I);
+  return [
+    (cw*cO - sw*sO*cI)*xp + (-sw*cO - cw*sO*cI)*yp,
+    (cw*sO + sw*cO*cI)*xp + (-sw*sO + cw*cO*cI)*yp,
+    (sw*sI)*xp + (cw*sI)*yp
+  ];
+}
+function planetRaDec(name, jd){
+  var T = (jd - 2451545)/36525, p = helio(name, T), e = helio("Earth", T);
+  var x = p[0]-e[0], y = p[1]-e[1], z = p[2]-e[2];
+  return eclToEq(norm360(Math.atan2(y, x)/R), Math.atan2(z, Math.sqrt(x*x + y*y))/R);
+}
+
+/* ---------- helpers ---------- */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function keyOf(y, m, d){ return y + "-" + pad(m + 1) + "-" + pad(d); }
+function parseKey(k){ var p = k.split("-"); return {y:+p[0], m:+p[1]-1, d:+p[2]}; }
+function atHour(k, h){ var p = parseKey(k); return new Date(p.y, p.m, p.d, Math.floor(h), Math.round((h % 1)*60)); }
+function fmtTime(date){ return date.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
+function fmtHour(h){ return fmtTime(new Date(2000, 0, 1, Math.floor(h) % 24, Math.round((h % 1)*60))); }
+function compass(az){ return ["N","NE","E","SE","S","SW","W","NW"][Math.round(az/45) % 8]; }
+function distKm(a, b, c, d){
+  var dl = (c - a)*R, dn = (d - b)*R;
+  var h = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(a*R)*Math.cos(c*R)*Math.sin(dn/2)*Math.sin(dn/2);
+  return 12742*Math.asin(Math.sqrt(h));
+}
+var LEVELS = ["No forecast","Poor","Fair","Good","Excellent"];
+
+/* ---------- state ---------- */
+var now = new Date();
+var todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+var state = {lat:43.19, lon:-79.56, place:0, y:now.getFullYear(), m:now.getMonth(), sel:todayKey, hour:21, filter:"all"};
+var store = {
+  get:function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set:function(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+try {
+  var saved = JSON.parse(store.get("cnp-loc") || "null");
+  if (saved && isFinite(saved.lat) && isFinite(saved.lon)) { state.lat = saved.lat; state.lon = saved.lon; state.place = saved.place || 0; }
+} catch(e){}
+if (store.get("cnp-red") === "on") document.documentElement.setAttribute("data-red", "on");
+
+/* ---------- night summary ---------- */
+var nightCache = {};
+function nightInfo(k){
+  var ck = k + "|" + state.lat + "|" + state.lon;
+  if (nightCache[ck]) return nightCache[ck];
+  var lat = state.lat, lon = state.lon;
+  // Astronomical darkness: sun below -18 degrees.
+  var darkStart = null, darkEnd = null;
+  for (var h = 16; h <= 24; h += 1/12) {
+    var s = sunRaDec(jdOf(atHour(k, h)));
+    if (altAz(s.ra, s.dec, jdOf(atHour(k, h)), lat, lon).alt < -18) { darkStart = atHour(k, h); break; }
+  }
+  for (var h2 = 30; h2 >= 24; h2 -= 1/12) {
+    var jd2 = jdOf(atHour(k, h2)), s2 = sunRaDec(jd2);
+    if (altAz(s2.ra, s2.dec, jd2, lat, lon).alt < -18) { darkEnd = atHour(k, h2); break; }
+  }
+  var moonUp = [], up = 0;
+  for (var i = 0; i < 9; i++) {
+    var jd = jdOf(atHour(k, 20 + i)), mo = moonRaDec(jd), a = altAz(mo.ra, mo.dec, jd, lat, lon).alt;
+    moonUp.push(a > 0); if (a > 0) up++;
+  }
+  var jdMid = jdOf(atHour(k, 24));
+  var illum = moonIllum(jdMid), age = moonAge(jdMid);
+  var near = distKm(lat, lon, FORECAST_LOC.lat, FORECAST_LOC.lon) < 80;
+  var f = near ? FORECAST[k] : null;
+  var avg = null, level = 0, moonHit = false;
+  if (f) {
+    avg = f.c.reduce(function(s, x){ return s + x; }, 0)/f.c.length;
+    level = avg < 15 ? 4 : avg < 35 ? 3 : avg < 60 ? 2 : 1;
+    if (f.p >= 40) level = 1;
+    moonHit = illum > 0.65 && up >= 5;
+    if (moonHit && level >= 3) level -= 1;
+  }
+  var p = parseKey(k), shower = SHOWERS[pad(p.m + 1) + "-" + pad(p.d)] || null;
+  return (nightCache[ck] = {k:k, f:f, avg:avg, level:level, moonUp:moonUp, moonUpHours:up, illum:illum, age:age,
+    darkStart:darkStart, darkEnd:darkEnd, moonHit:moonHit, near:near, shower:shower});
+}
+
+/* ---------- moon glyph ---------- */
+function moonSvg(age, size){
+  var r = 9, ph = age/SYNODIC, k = Math.cos(2*Math.PI*ph), rx = Math.abs(k)*r;
+  var waxing = ph < 0.5, gibbous = k < 0;
+  var lit = "M0,-9 A9,9 0 0 1 0,9 A" + rx.toFixed(2) + ",9 0 0 " + (gibbous ? 1 : 0) + " 0,-9Z";
+  return '<svg viewBox="-10 -10 20 20" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+    '<circle r="9" fill="var(--line)"/>' +
+    '<path d="' + lit + '" fill="var(--star)"' + (waxing ? "" : ' transform="scale(-1,1)"') + '/></svg>';
+}
+
+/* ---------- render: best strip ---------- */
+function renderBest(){
+  var el = document.getElementById("best"), keys = Object.keys(FORECAST).sort(), html = '<span class="label">Best nights ahead</span>';
+  var picks = keys.filter(function(k){ return k >= todayKey && nightInfo(k).level >= 3; });
+  if (!nightInfo(todayKey).near) {
+    html += '<span style="color:var(--muted);font-size:14px">The cloud forecast covers the Grimsby area only. Pick a nearby town to see ratings.</span>';
+  } else if (!picks.length) {
+    html += '<span style="color:var(--muted);font-size:14px">No clear nights in the forecast yet.</span>';
+  } else {
+    picks.forEach(function(k){
+      var n = nightInfo(k), d = atHour(k, 12);
+      html += '<button class="chip" data-k="' + k + '"><i class="dot lv' + n.level + '"></i>' +
+        d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"}) +
+        (n.shower ? ' &middot; ' + n.shower : '') + '</button>';
+    });
+  }
+  el.innerHTML = html;
+  el.querySelectorAll(".chip").forEach(function(b){ b.addEventListener("click", function(){ select(b.dataset.k); }); });
+}
+
+/* ---------- render: calendar ---------- */
+function renderCalendar(){
+  var y = state.y, m = state.m, first = new Date(y, m, 1).getDay(), nd = new Date(y, m + 1, 0).getDate();
+  document.getElementById("monthTitle").textContent = new Date(y, m, 1).toLocaleDateString("en-US", {month:"long", year:"numeric"});
+  var html = "";
+  for (var i = 0; i < first; i++) html += '<div class="day empty" aria-hidden="true"></div>';
+  for (var d = 1; d <= nd; d++) {
+    var k = keyOf(y, m, d), n = nightInfo(k);
+    var cls = "day" + (k < todayKey ? " past" : "") + (k === state.sel ? " sel" : "") + (k === todayKey ? " today" : "");
+    var evs = EVENT_BY_KEY[k] || [], evText = evs.filter(function(e){ return e.kind !== "meteor"; }).map(function(e){ return e.t; });
+    var label = d + ", " + (n.f ? LEVELS[n.level] : "no forecast") + ", " + moonPhaseName(n.age) + (n.shower ? ", " + n.shower + " meteor shower" : "") + (evText.length ? ", " + evText.join(", ") : "");
+    var tag = n.shower || (evs[0] && evs[0].t) || "";
+    html += '<button class="' + cls + '" data-k="' + k + '" aria-label="' + label + '"' + (k === state.sel ? ' aria-current="date"' : '') + '>' +
+      '<span class="n"><span>' + d + '</span>' + moonSvg(n.age, 15) + '</span>' +
+      (tag ? '<span class="tag">' + tag + '</span>' : '<span></span>') +
+      '<span class="bar lv' + n.level + '"></span></button>';
+  }
+  var box = document.getElementById("days");
+  box.innerHTML = html;
+  box.querySelectorAll(".day[data-k]").forEach(function(b){ b.addEventListener("click", function(){ select(b.dataset.k); }); });
+  document.getElementById("pick").value = state.sel;
+}
+
+/* ---------- render: selected night ---------- */
+function renderNight(){
+  var k = state.sel, n = nightInfo(k), d = atHour(k, 12);
+  var title = "Night of " + d.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
+  var verdict;
+  if (!n.near) verdict = "No cloud forecast for this location. Moon and darkness times are still accurate.";
+  else if (!n.f) verdict = k < todayKey ? "This night has passed." : "Too far ahead for a cloud forecast. Check back closer to the date.";
+  else if (n.level === 4) verdict = "Clear skies all night. Get out there.";
+  else if (n.level === 3) verdict = n.moonHit ? "Clear, but a bright Moon will wash out faint objects." : "Mostly clear, with a few clouds possible.";
+  else if (n.level === 2) verdict = "Patchy cloud. Watch for clear gaps.";
+  else verdict = "Cloudy or wet. Probably a night to stay in.";
+  if (n.f && n.moonHit && n.level < 3) verdict += " The Moon is also bright.";
+
+  var moonHours = n.moonUp.map(function(u, i){ return u ? i : -1; }).filter(function(i){ return i >= 0; });
+  var moonText = !moonHours.length ? "Below the horizon 8 PM–4 AM" :
+    moonHours.length === 9 ? "Up all night" : "Up about " + moonHours.length + " of 9 hours";
+
+  var html = '<div class="label">Selected night</div><h2>' + title + '</h2>' +
+    '<div class="verdict"><span class="pill lv' + n.level + '">' + (n.f ? LEVELS[n.level] : "No forecast") + '</span>' +
+    (n.shower ? '<span class="chip" style="cursor:default">' + n.shower + ' meteor shower peak</span>' : '') +
+    '<p>' + verdict + '</p></div>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="label">Cloud cover</div><div class="v">' + (n.f ? Math.round(n.avg) + "%" : "—") + '</div><div class="d">' + (n.f ? "Average, 8 PM–4 AM" : "No data") + '</div></div>' +
+      '<div class="stat"><div class="label">Rain chance</div><div class="v">' + (n.f ? n.f.p + "%" : "—") + '</div><div class="d">Highest overnight</div></div>' +
+      '<div class="stat"><div class="label">Moon</div><div class="v" style="display:flex;align-items:center;gap:8px">' + moonSvg(n.age, 22) + Math.round(n.illum*100) + '%</div><div class="d">' + moonPhaseName(n.age) + '. ' + moonText + '.</div></div>' +
+      '<div class="stat"><div class="label">Fully dark</div><div class="v">' + (n.darkStart ? fmtTime(n.darkStart) : "—") + '</div><div class="d">' + (n.darkEnd ? "Until " + fmtTime(n.darkEnd) + " (sun 18° below horizon)" : "Sky never gets fully dark") + '</div></div>' +
+    '</div>';
+
+  if (n.f) {
+    var W = 360, Hh = 120, bw = 30, gap = (W - 9*bw)/8, svg = '<svg viewBox="0 -12 ' + W + ' ' + (Hh + 46) + '" role="img" aria-label="Hourly cloud cover from 8 PM to 4 AM">';
+    [0, 50, 100].forEach(function(v){
+      var yy = 6 + (Hh - 6)*(1 - v/100);
+      svg += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + W + '" y="' + (yy - 3) + '" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--muted)">' + v + '%</text>';
+    });
+    n.f.c.forEach(function(c, i){
+      var x = i*(bw + gap), hgt = Math.max(2, (Hh - 6)*c/100), lv = c < 15 ? 4 : c < 35 ? 3 : c < 60 ? 2 : 1;
+      var col = ["", "var(--poor)", "var(--fair)", "var(--good)", "var(--great)"][lv];
+      svg += '<rect x="' + x + '" y="' + (Hh - hgt) + '" width="' + bw + '" height="' + hgt + '" rx="3" fill="' + col + '"><title>' + fmtHour(20 + i) + ': ' + c + '% cloud</title></rect>';
+      if (n.moonUp[i]) svg += '<circle cx="' + (x + bw/2) + '" cy="' + (Hh + 10) + '" r="3" fill="var(--star)"/>';
+      svg += '<text x="' + (x + bw/2) + '" y="' + (Hh + 28) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--muted)">' + fmtHour(20 + i).replace(":00", "").replace(" ", "") + '</text>';
+    });
+    svg += '</svg>';
+    html += '<div class="hourly"><div class="label" style="margin-bottom:6px">Hourly cloud cover</div>' + svg +
+      '<div class="note">A dot under a bar means the Moon is above the horizon that hour.</div></div>';
+  }
+  var evs = EVENT_BY_KEY[k] || [];
+  if (evs.length) {
+    html += '<div class="night-events"><div class="label">Sky events tonight</div>' + evs.map(function(e){
+      return '<div class="ev-mini"><b>' + e.t + '</b> <span class="ev-when">' + e.when + '</span><p>' + e.d + '</p></div>';
+    }).join("") + '</div>';
+  }
+  document.getElementById("night").innerHTML = html;
+}
+
+/* ---------- render: events ---------- */
+var KIND_LABEL = {meteor:"Meteor shower", moon:"Moon", planet:"Planets", season:"Season"};
+function renderEvents(){
+  var box = document.getElementById("events"), months = {};
+  EVENTS.forEach(function(e){ var mk = e.k.slice(0, 7); (months[mk] = months[mk] || []).push(e); });
+  box.innerHTML = Object.keys(months).sort().map(function(mk){
+    var p = parseKey(mk + "-01"), title = new Date(p.y, p.m, 1).toLocaleDateString("en-US", {month:"long", year:"numeric"});
+    return '<div class="ev-month"><h3>' + title + '</h3><ul class="ev-list">' + months[mk].map(function(e){
+      var n = nightInfo(e.k), d = atHour(e.k, 12), past = e.k < todayKey;
+      var sky = !n.near ? "" : n.f ? '<span class="ev-sky"><i class="dot lv' + n.level + '"></i>' + LEVELS[n.level] + ' sky forecast</span>' : (past ? "" : '<span class="ev-sky"><i class="dot lv0"></i>Cloud forecast not out yet</span>');
+      return '<li><button class="ev' + (past ? " past" : "") + (e.k === state.sel ? " sel" : "") + '" data-k="' + e.k + '">' +
+        '<span class="ev-date"><span class="ev-dow">' + d.toLocaleDateString("en-US", {weekday:"short"}) + '</span><span class="ev-day">' + d.getDate() + '</span><span class="ev-mon">' + d.toLocaleDateString("en-US", {month:"short"}) + '</span></span>' +
+        '<span class="ev-body"><span class="ev-kind k-' + e.kind + '">' + KIND_LABEL[e.kind] + '</span><span class="ev-title">' + e.t + '</span>' +
+        '<span class="ev-when">' + e.when + '</span><span class="ev-desc">' + e.d + '</span>' + sky + '</span></button></li>';
+    }).join("") + '</ul></div>';
+  }).join("");
+  box.querySelectorAll(".ev").forEach(function(b){ b.addEventListener("click", function(){ select(b.dataset.k); document.getElementById("night").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }); });
+  document.getElementById("seasonNotes").innerHTML = SEASON_NOTES.map(function(t){ return "<li>" + t + "</li>"; }).join("");
+}
+
+/* ---------- sky objects ---------- */
+function skyObjects(){
+  var date = atHour(state.sel, state.hour), jd = jdOf(date), list = [];
+  CATALOG.forEach(function(o){
+    var p = altAz(o.ra*15, o.dec, jd, state.lat, state.lon);
+    list.push({n:o.n, t:o.t, m:o.m, how:o.how, d:o.d, alt:p.alt, az:p.az});
+  });
+  Object.keys(PLANET_INFO).forEach(function(nm){
+    var q = planetRaDec(nm, jd), p = altAz(q.ra, q.dec, jd, state.lat, state.lon);
+    list.push({n:nm, t:"planet", m:PLANET_INFO[nm].m, how:"eye", d:PLANET_INFO[nm].d, alt:p.alt, az:p.az});
+  });
+  var mo = moonRaDec(jd), mp = altAz(mo.ra, mo.dec, jd, state.lat, state.lon), il = moonIllum(jd);
+  list.push({n:"Moon", t:"planet", moon:true, m:-12.7*il, how:"eye", alt:mp.alt, az:mp.az,
+    d:moonPhaseName(moonAge(jd)) + ", " + Math.round(il*100) + "% lit." + (il < 0.6 ? " Binoculars show craters along the shadow line." : " Its glare hides faint stars and galaxies tonight.")});
+  return list;
+}
+var TYPE_LABEL = {star:"Star", const:"Constellation", deep:"Cluster / galaxy", planet:"Planet"};
+var HOW_LABEL = {eye:"Naked eye", bino:"Binoculars", scope:"Telescope"};
+var highlighted = null;
+
+function renderSky(){
+  var all = skyObjects(), date = atHour(state.sel, state.hour);
+  document.getElementById("skyTitle").textContent = "What's in the sky at " + fmtTime(date);
+  document.getElementById("hourOut").textContent = fmtTime(date) + (state.hour >= 24 ? " (next morning)" : "");
+  var vis = all.filter(function(o){ return o.alt >= 10; });
+  var f = state.filter;
+  var shown = vis.filter(function(o){
+    if (f === "all") return true;
+    if (f === "eye") return o.how === "eye";
+    return o.t === f;
+  }).sort(function(a, b){
+    if (a.moon !== b.moon) return a.moon ? -1 : 1;
+    if ((a.t === "planet") !== (b.t === "planet")) return a.t === "planet" ? -1 : 1;
+    return (a.m - a.alt/30) - (b.m - b.alt/30);
+  });
+  var n = nightInfo(state.sel), cloudNote = (n.f && n.level <= 1) ? " Clouds are forecast, so you may not see them." : "";
+  document.getElementById("count").textContent = shown.length + " object" + (shown.length === 1 ? "" : "s") + " above the horizon." + cloudNote;
+  var ul = document.getElementById("objs");
+  if (!shown.length) {
+    ul.innerHTML = '<li class="empty-msg">Nothing in this group is above the horizon at this time. Try another hour or filter.</li>';
+  } else {
+    ul.innerHTML = shown.map(function(o, i){
+      var sym = o.moon ? moonSvg(moonAge(jdOf(date)), 20) : symbolFor(o);
+      return '<li class="obj' + (highlighted === o.n ? " hl" : "") + '" tabindex="0" data-n="' + o.n + '">' +
+        '<span class="sym">' + sym + '</span>' +
+        '<span class="nm">' + o.n + '<span class="ty">' + (o.moon ? "Moon" : TYPE_LABEL[o.t]) + '</span></span>' +
+        '<span class="pos">' + Math.round(o.alt) + '° up, ' + compass(o.az) + '<span class="how">' + HOW_LABEL[o.how] + '</span></span>' +
+        '<span class="ds">' + o.d + '</span></li>';
+    }).join("");
+    ul.querySelectorAll(".obj").forEach(function(li){
+      function pick(){ highlighted = highlighted === li.dataset.n ? null : li.dataset.n; renderSky(); }
+      li.addEventListener("click", pick);
+      li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+  }
+  drawDome(all, shown);
+}
+function symbolFor(o){
+  var c = "var(--star)";
+  if (o.t === "planet") return '<svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6" fill="var(--accent)"/></svg>';
+  if (o.t === "deep") return '<svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><ellipse rx="7" ry="4" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="2 2"/></svg>';
+  if (o.t === "const") return '<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M2 14 L8 6 L13 10 L18 3" fill="none" stroke="var(--muted)" stroke-width="1.2"/><circle cx="2" cy="14" r="1.8" fill="' + c + '"/><circle cx="8" cy="6" r="1.8" fill="' + c + '"/><circle cx="13" cy="10" r="1.8" fill="' + c + '"/><circle cx="18" cy="3" r="1.8" fill="' + c + '"/></svg>';
+  var s = Math.max(2.5, 6 - o.m*1.4);
+  return '<svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><circle r="' + Math.min(7, s) + '" fill="' + c + '"/></svg>';
+}
+
+/* ---------- dome ---------- */
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawDome(all, shown){
+  var cv = document.getElementById("dome"), ctx = cv.getContext("2d"), S = cv.width, cx = S/2, cy = S/2, Rr = S/2 - 48;
+  var sky = cssVar("--sky"), line = cssVar("--line"), muted = cssVar("--muted"), star = cssVar("--star"), accent = cssVar("--accent"), bg = cssVar("--bg");
+  ctx.clearRect(0, 0, S, S);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+  ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 2*Math.PI); ctx.fillStyle = sky; ctx.fill();
+  ctx.strokeStyle = line; ctx.lineWidth = 2;
+  [0, 30, 60].forEach(function(a){ ctx.beginPath(); ctx.arc(cx, cy, Rr*(90 - a)/90, 0, 2*Math.PI); ctx.stroke(); });
+  ctx.font = "500 26px 'IBM Plex Mono', monospace"; ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  [["N",0],["E",90],["S",180],["W",270]].forEach(function(p){
+    var a = p[1]*R; ctx.fillText(p[0], cx - (Rr + 24)*Math.sin(a), cy - (Rr + 24)*Math.cos(a));
+  });
+  ctx.font = "18px 'IBM Plex Mono', monospace";
+  ctx.fillText("30°", cx + 14, cy - Rr*60/90 + 14); ctx.fillText("60°", cx + 14, cy - Rr*30/90 + 14);
+  function xy(o){ var r = Rr*(90 - o.alt)/90, a = o.az*R; return [cx - r*Math.sin(a), cy - r*Math.cos(a)]; }
+  var showSet = {}; shown.forEach(function(o){ showSet[o.n] = true; });
+  // faint background: every star/const above horizon
+  all.forEach(function(o){
+    if (o.alt < 0) return;
+    var p = xy(o), on = showSet[o.n], hl = highlighted === o.n;
+    ctx.globalAlpha = on ? 1 : 0.25;
+    if (o.moon) {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 16, 0, 2*Math.PI); ctx.fillStyle = star; ctx.fill();
+    } else if (o.t === "planet") {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 2*Math.PI); ctx.fillStyle = accent; ctx.fill();
+    } else if (o.t === "deep") {
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], 11, 6, 0.5, 0, 2*Math.PI); ctx.setLineDash([4, 4]); ctx.strokeStyle = star; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    } else if (o.t === "const") {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 18, 0, 2*Math.PI); ctx.strokeStyle = muted; ctx.lineWidth = 1.5; ctx.setLineDash([2, 5]); ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(3, 9 - o.m*2.2), 0, 2*Math.PI); ctx.fillStyle = star; ctx.fill();
+    }
+    if (on && (o.t !== "star" || o.m < 1.2 || hl || state.filter === "star")) {
+      ctx.font = (hl ? "600 24px" : "500 20px") + " Inter, system-ui, sans-serif";
+      ctx.fillStyle = hl ? accent : (o.t === "const" ? muted : star);
+      ctx.textAlign = "left"; ctx.fillText(o.n.replace(/ \(.+\)/, ""), p[0] + 14, p[1] - 14);
+    }
+    if (hl) { ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 26, 0, 2*Math.PI); ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  });
+  ctx.textAlign = "center";
+}
+
+/* ---------- actions ---------- */
+function select(k){
+  state.sel = k; var p = parseKey(k); state.y = p.y; state.m = p.m;
+  renderAll();
+}
+function renderAll(){ renderBest(); renderCalendar(); renderNight(); renderEvents(); renderSky(); }
+
+var placeSel = document.getElementById("place"), latIn = document.getElementById("lat"), lonIn = document.getElementById("lon");
+placeSel.innerHTML = PLACES.map(function(p, i){ return '<option value="' + i + '">' + p.n + '</option>'; }).join("");
+function syncLoc(){ placeSel.value = state.place; latIn.value = state.lat; lonIn.value = state.lon; }
+function saveLoc(){ store.set("cnp-loc", JSON.stringify({lat:state.lat, lon:state.lon, place:state.place})); }
+placeSel.addEventListener("change", function(){
+  var p = PLACES[+placeSel.value]; state.place = +placeSel.value;
+  if (p.lat !== null) { state.lat = p.lat; state.lon = p.lon; }
+  syncLoc(); saveLoc(); renderAll();
+});
+function manual(){
+  var la = parseFloat(latIn.value), lo = parseFloat(lonIn.value);
+  if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return;
+  state.lat = la; state.lon = lo; state.place = PLACES.length - 1; placeSel.value = state.place; saveLoc(); renderAll();
+}
+latIn.addEventListener("change", manual); lonIn.addEventListener("change", manual);
+
+document.getElementById("prev").addEventListener("click", function(){ state.m--; if (state.m < 0) { state.m = 11; state.y--; } renderCalendar(); });
+document.getElementById("next").addEventListener("click", function(){ state.m++; if (state.m > 11) { state.m = 0; state.y++; } renderCalendar(); });
+document.getElementById("pick").addEventListener("change", function(e){ if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) select(e.target.value); });
+document.getElementById("hour").addEventListener("input", function(e){ state.hour = parseFloat(e.target.value); renderSky(); });
+document.getElementById("filters").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-f]"); if (!b) return;
+  state.filter = b.dataset.f;
+  this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  renderSky();
+});
+var redBtn = document.getElementById("red");
+function syncRed(){ redBtn.setAttribute("aria-pressed", document.documentElement.getAttribute("data-red") === "on" ? "true" : "false"); }
+redBtn.addEventListener("click", function(){
+  var on = document.documentElement.getAttribute("data-red") !== "on";
+  if (on) document.documentElement.setAttribute("data-red", "on"); else document.documentElement.removeAttribute("data-red");
+  store.set("cnp-red", on ? "on" : "off"); syncRed(); renderSky();
+});
+
+syncLoc(); syncRed(); renderAll();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ renderSky(); });
+
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OHqh1r2f7u0PChplvYQ4d6lP8gG73Hktu/H4av1ozdQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TyzcSRdcnK5lUrlCcd3g414Pvhdjndqv2b+X/wbsBHs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -656,34 +656,36 @@
       "results": true
     },
     {
-      "id": "pathlight",
+      "id": "planner",
       "keys": [
-        "pathlight",
-        "family safety",
-        "safety",
+        "planner",
+        "clear night",
+        "stargazing",
+        "astronomy",
+        "night sky",
+        "stars",
+        "meteor",
+        "smoke test",
         "playwright",
-        "jest",
-        "load",
-        "performance",
-        "firestore",
-        "node",
-        "e2e"
+        "python"
       ],
-      "org": "Pathlight · family-safety prototype",
-      "meta": "Node.js · Firestore · full test pyramid",
-      "summary": "A family-safety MVP with a parent dashboard and a smartwatch simulator, tested at three levels: Jest and Supertest API tests, Playwright end-to-end tests, and an autocannon load test with a Firestore quota guard.",
+      "org": "Clear Night Planner · stargazing calendar",
+      "meta": "JavaScript · Playwright for Python · built with Claude",
+      "summary": "A stargazing calendar for the Niagara region: which nights have a clear sky, how bright the Moon is, what is in the sky at any hour, and the sky events of December 2026 and January 2027. It runs entirely in the browser, and a Playwright smoke test checks it before every update.",
       "points": [
-        "All tests run against the Firestore emulator, so testing costs nothing",
-        "End-to-end checks for login, messaging, SOS and safe-zone alerts",
-        "Default-deny Firestore security rules"
+        "Star, planet and Moon positions calculated in the browser; cloud cover from the Open-Meteo forecast",
+        "Sky event dates and times calculated with the PyEphem astronomy library, not copied from memory",
+        "Night vision mode, keyboard access and WCAG AA contrast, checked at phone and desktop widths",
+        "Seven smoke checks, including a check for console and script errors"
       ],
       "tags": [
+        "JavaScript",
         "Playwright",
-        "Jest",
-        "Supertest",
-        "autocannon",
-        "Firestore"
+        "Python",
+        "Accessibility",
+        "Open-Meteo"
       ],
+      "link": "https://gilcascortes-stack.github.io/kenji/gilberto/clear-night-planner.html",
       "results": true
     }
   ];
@@ -780,7 +782,7 @@
         "tested this page",
         "how is this page tested"
       ],
-      "answer": "This page and his projects are checked by automated tests: Playwright for this page in Chrome and in Safari's engine, script checks for its content and voice clips, Maestro for his Android app, and Jest and Playwright for his Pathlight prototype. In the Projects tab, the Test results button on a project shows each of its checks, the tool that verified it, and whether it passed."
+      "answer": "This page and his projects are checked by automated tests: Playwright for this page in Chrome and in Safari's engine, script checks for its content and voice clips, Maestro for his Android app, and Playwright for his Clear Night Planner. In the Projects tab, the Test results button on a project shows each of its checks, the tool that verified it, and whether it passed."
     },
     {
       "title": "Source code",
@@ -1138,7 +1140,11 @@
       el("p", {}, item.summary),
       el("ul", {}, ...item.points.map((p) => el("li", {}, p))));
     if (item.tags) article.append(el("ul", { class: "tags", "aria-label": "Technologies" }, ...item.tags.map((t) => el("li", {}, t))));
-    if (item.link) article.append(el("p", {}, el("a", { href: item.link }, `View the ${item.org.split(" ·")[0]} code on GitHub`)));
+    if (item.link) {
+      const name = item.org.split(" ·")[0];
+      const onGitHub = /^https:\/\/github\.com\//.test(item.link);
+      article.append(el("p", {}, el("a", { href: item.link }, onGitHub ? `View the ${name} code on GitHub` : `Open the ${name}`)));
+    }
     return article;
   }
   function spoken(item) {

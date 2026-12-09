@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Test results · Gilberto Castañeda</title>
-<meta name="description" content="Pass/fail results of the automated tests of Gilberto Castañeda's projects: the Socrates page, the Pomodoro Android app and the Pathlight family-safety prototype.">
+<meta name="description" content="Pass/fail results of the automated tests of Gilberto Castañeda's projects: the Socrates page, the Pomodoro Android app and the Clear Night Planner.">
 <style>
   /* Design tokens: "Constellation", after the Dala system on styles.refero.design (same as the Kenji and Socrates pages) */
   :root { color-scheme: dark;
@@ -78,20 +78,20 @@
   <header class="top">
     <h1>Test results</h1>
     <p>Automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
-    <p class="totals">161 passed · 2 failed · the failures are real app bugs the tests found</p>
+    <p class="totals">153 passed · 2 failed · the failures are real app bugs the tests found</p>
   </header>
 <section class="project" id="kenji" aria-labelledby="kenji-h">
   <div class="project-head"><h2 id="kenji-h">Kenji · voice assistant for macOS</h2><a class="back" href="./#kenji">Back to Socrates</a></div>
   <p class="what">Tests of the Kenji project's public website: the Socrates portfolio page.</p>
-  <p class="totals">134 passed · 0 failed</p>
+  <p class="totals">140 passed · 0 failed</p>
 <section class="group" id="playwright">
   <h3>Socrates page in the browser</h3>
   <p class="what">Checks the page the way a recruiter uses it: what shows on the first screen, the answers to typed and suggested questions, the next steps when Socrates doesn't know, the voice setting and the page's privacy.</p>
   <ul class="meta">
     <li><strong>Verified with:</strong> Playwright 1.65.1</li>
     <li><strong>Where:</strong> Chrome · phone, Safari engine · iPhone, Chrome · desktop</li>
-    <li><strong>Last run:</strong> November 23, 2026</li>
-    <li><strong>Results:</strong> 92 passed · 0 failed</li>
+    <li><strong>Last run:</strong> December 9, 2026</li>
+    <li><strong>Results:</strong> 98 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Chrome · phone</th><th scope="col">Safari engine · iPhone</th><th scope="col">Chrome · desktop</th></tr></thead>
@@ -101,7 +101,7 @@
 <tr><th scope="row">The LinkedIn button goes to Gilberto's profile</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The page script runs under its security policy with no errors</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">No sound loads before the visitor taps something</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">A suggested question shows its answer and loads its voice clip</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">A question shows its answer and loads its voice clip</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Asking about remote work gets a yes</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Asking about work authorization says he is authorized to work in Canada</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Asking about relocation says he is not open to relocation</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
@@ -117,16 +117,18 @@
 <tr><th scope="row">Each tested project has a Test results button next to Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The pomodoro Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The kenji Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The pathlight Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The planner Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The results page has no Back to Socrates button at the top, only one beside each project name</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Back to Socrates returns to that project's card in the Projects tab</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">Experience and Projects stay hidden until the visitor taps their buttons</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Experience and Projects show first; Socrates appears only after tapping Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Socrates is Gilberto's own comet image, served from the site, with a description</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">An Ask Socrates button on a job card opens Socrates with that answer</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Asking Socrates about a project opens the Projects section</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">Socrates has no glass box, glow or shadow around him</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The avatar image fades into the night sky instead of showing hard edges</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Stars twinkle around Socrates for a moment after a question, then disappear</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The hologram stands still for visitors who ask for reduced motion</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The greeting invites the visitor to tap the microphone where voice input works</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The speech bubble never overlaps Socrates, even while he moves</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The speech bubble never overlaps the Socrates image, even while it floats</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -215,58 +217,28 @@
   </table>
 </section>
 </section>
-<section class="project" id="pathlight" aria-labelledby="pathlight-h">
-  <div class="project-head"><h2 id="pathlight-h">Pathlight · family-safety prototype</h2><a class="back" href="./#pathlight">Back to Socrates</a></div>
-  <p class="what">Its load test (autocannon) reports speed numbers rather than pass/fail, so it isn't listed here.</p>
-  <p class="totals">21 passed · 0 failed</p>
-<section class="group" id="pathlight-api">
-  <h3>Pathlight server and API</h3>
-  <p class="what">Checks the safe-zone math and every API route: login, locations, safe-zone enter and exit alerts, low-battery alerts, two-way messages, SOS, contacts, reminders and metrics.</p>
+<section class="project" id="planner" aria-labelledby="planner-h">
+  <div class="project-head"><h2 id="planner-h">Clear Night Planner · stargazing calendar</h2><a class="back" href="./#planner">Back to Socrates</a></div>
+  <p class="totals">7 passed · 0 failed</p>
+<section class="group" id="planner-smoke">
+  <h3>Clear Night Planner in the browser</h3>
+  <p class="what">A smoke test of the published planner page: the calendar, picking a night, the sky filters, night vision mode, the sky events list, and no script errors while using it.</p>
   <ul class="meta">
-    <li><strong>Verified with:</strong> Jest and Supertest</li>
-    <li><strong>Where:</strong> Node.js, against the Firestore emulator</li>
-    <li><strong>Last run:</strong> November 20, 2026</li>
-    <li><strong>Results:</strong> 20 passed · 0 failed</li>
+    <li><strong>Verified with:</strong> Playwright for Python</li>
+    <li><strong>Where:</strong> Chromium 159.0.8154.6, desktop window</li>
+    <li><strong>Last run:</strong> December 9, 2026</li>
+    <li><strong>Results:</strong> 7 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
     <tbody>
-<tr><th scope="row">haversineDistanceMeters: is zero for identical points</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">haversineDistanceMeters: matches the ~111.3km/degree-of-latitude approximation</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">haversineDistanceMeters: is symmetric</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">isInsideZone: true at the zone center</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">isInsideZone: false far outside the radius</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">isInsideZone: true exactly on the boundary</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">detectTransition: returns &quot;enter&quot; when going from outside to inside</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">detectTransition: returns &quot;exit&quot; when going from inside to outside</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">detectTransition: returns null when state is unchanged (inside)</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">detectTransition: returns null when state is unchanged (outside)</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: login creates and returns a family</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: login rejects a missing family code</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: posting and listing locations</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: safe zone enter/exit alerts fire on transition</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: low battery alert fires once when crossing the threshold</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: messages flow both ways</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: SOS creates an alert</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: contacts can be added and removed</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: reminders require HH:MM time format</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">family safety API: /metrics reports per-route stats after traffic</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-    </tbody>
-  </table>
-</section>
-<section class="group" id="pathlight-e2e">
-  <h3>Pathlight in the browser</h3>
-  <p class="what">One end-to-end scenario on the parent dashboard and the watch simulator: both log in to the same family, send messages both ways, press SOS on the watch, and get a safe-zone alert during a simulated walk.</p>
-  <ul class="meta">
-    <li><strong>Verified with:</strong> Playwright 1.64.0</li>
-    <li><strong>Where:</strong> Chromium, against the Firestore emulator</li>
-    <li><strong>Last run:</strong> November 20, 2026</li>
-    <li><strong>Results:</strong> 1 passed · 0 failed</li>
-  </ul>
-  <table>
-    <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
-    <tbody>
-<tr><th scope="row">Login, two-way messaging, SOS, and a safe zone alert</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Page title and heading</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The calendar shows every day of the month</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Picking a day updates the selected-night panel</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">A sky filter switches on and lists what's above the horizon</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Night vision mode turns on and off</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Picking a sky event opens that night</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">No console or script errors</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
 </section>
