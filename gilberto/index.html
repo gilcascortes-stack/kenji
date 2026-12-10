@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eDhpwXsH0uIFaYPtxJY7zu4475OrUweInnv6u8v2eDM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fZWxp+63Wg0TYHxc1EMCIR8nJILBvKETXK+WvXhbiGw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -75,7 +75,6 @@
     transition: background-color .15s var(--ease), box-shadow .15s var(--ease), transform .15s var(--ease); }
   .pill svg { width: 16px; height: 16px; transition: transform .15s var(--ease); }
   .pill:active { transform: scale(.98); }
-  .pill[hidden] { display: none; }
   @media (hover: hover) { .pill:hover { background: var(--iris-hover); box-shadow: 0 0 26px rgba(122, 92, 255, .5); } .pill:hover svg { transform: translateX(3px); } }
   .pill[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--control); }
   .pill[aria-expanded="true"] svg { transform: rotate(90deg); }
@@ -253,6 +252,9 @@
     font: 600 12.5px var(--font); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
   .id-links a.alt, .id-links button { background: rgba(0, 0, 0, .55); border-color: var(--control); }
   .id-links button[aria-pressed="true"] { background: rgba(255, 255, 255, .1); border-color: var(--sun); color: var(--bone); }
+  /* Ask Socrates is the one highlighted action; LinkedIn is the quieter outlined one */
+  .id-links button.primary { background: var(--iris); border-color: transparent; }
+  @media (hover: hover) { .id-links button.primary:hover { background: var(--iris-hover); border-color: transparent; box-shadow: 0 0 24px rgba(122, 92, 255, .45); } }
   /* shown when Socrates doesn't know: always a next step */
   .next { padding: 0 14px 14px; }
   .next p { margin: 0 0 8px; font: 600 11.5px var(--font); color: var(--ash); text-transform: uppercase; letter-spacing: .08em; }
@@ -319,7 +321,7 @@
     .card-head { flex-direction: column; gap: 8px; }
     .card-actions { flex-wrap: wrap; }
     /* the three header buttons share one row on phones */
-    .id-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .id-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .id-card { padding-top: 8px; }
     .id-links a, .id-links button { padding: 0 6px; font-size: 12px; }
   }
@@ -362,7 +364,6 @@
 <header class="topbar">
   <a class="brand" href="./"><i aria-hidden="true"></i>About Me</a>
   <span class="links"><a href="../">Kenji</a></span>
-  <button type="button" class="pill" id="open-socrates" aria-controls="stage" aria-expanded="false" hidden>Ask Socrates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </header>
 <div class="page">
 
@@ -371,6 +372,10 @@
       <h1>Gilberto Castañeda</h1>
       <p class="role">Senior Software QA Engineer · 14+ years in mobile, web and API testing</p>
       <p class="facts">Grimsby, Ontario, Canada · Open to remote work · Authorized to work in Canada</p>
+      <div class="id-links">
+        <button type="button" class="primary" id="open-socrates" aria-controls="stage" aria-expanded="false">Ask Socrates</button>
+        <a class="alt" id="linkedin-link" href="https://www.linkedin.com/in/gcastaned">LinkedIn</a>
+      </div>
     </header>
 
     <section class="stage" id="stage" aria-labelledby="ask-heading" hidden>
@@ -1378,8 +1383,7 @@
   const stacked = { get matches() { return narrow.matches && !sideways.matches; } };
   function flash(card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
   // Socrates (his bubble, the avatar and the question box) stays hidden until the visitor asks for him:
-  // an Ask Socrates button on a card, or a question. The header's Ask Socrates button is hidden but kept,
-  // because it records whether Socrates is open (aria-expanded).
+  // the Ask Socrates button under his name, an Ask Socrates button on a card, or a question.
   const openBtn = $("open-socrates");
   let returnFocus = null;   // the control that opened Socrates gets focus back when he is hidden
   const socratesOpen = () => !$("stage").hidden;
@@ -1398,8 +1402,7 @@
     $("stage").hidden = true;
     body.dataset.socrates = "closed";
     openBtn.setAttribute("aria-expanded", "false");
-    if (!openBtn.hidden) openBtn.focus();
-    else if (returnFocus && returnFocus.isConnected && returnFocus !== document.body) returnFocus.focus();
+    (returnFocus && returnFocus.isConnected && returnFocus !== document.body ? returnFocus : openBtn).focus();
   }
   openBtn.addEventListener("click", () => openSocrates(!window.matchMedia("(pointer: coarse)").matches));
   $("close-socrates").addEventListener("click", closeSocrates);
