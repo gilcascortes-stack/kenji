@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kYkYD15jEvJYIZISbu59ijTn7DAkPGvAjje197IGWYw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-37cQRL0QO6zr9RaVdTzMdnXVT1ipn8KDBzzjnemPmpY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -228,6 +228,10 @@
     font: 600 13px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--bone); cursor: pointer;
   }
   .btn.round { width: 44px; padding: 0; font-size: 18px; letter-spacing: 0; background: transparent; border: 1px solid var(--control); }
+  /* the microphone is blocked in the browser's settings: a diagonal line through the button */
+  .btn.round[data-blocked="true"] { position: relative; border-color: #ff8a8a; }
+  .btn.round[data-blocked="true"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 70%; height: 2px; border-radius: 2px; background: #ff8a8a; transform: translate(-50%, -50%) rotate(-45deg); }
+  .bubble .help { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 4px; }
   .btn.round[aria-pressed="true"] { background: rgba(122, 92, 255, .22); border-color: var(--iris-text); box-shadow: 0 0 20px rgba(122, 92, 255, .45); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: center; }
   .chip {
@@ -1457,9 +1461,48 @@
     greetingEl.replaceChildren("Hello! What do you want to know about Gilberto? Tap on the microphone ",
       el("span", { "aria-hidden": "true" }, "🎙️"), " to speak with me, or type your question and tap on the Ask button.");
     let rec = null;
+
+    // Once a visitor taps "Block" / "Don't allow", the browser remembers it for this site and never asks
+    // again: no page can bring the popup back. So when the microphone is blocked, explain how to turn it
+    // back on for this visitor's phone or browser, and mark the button.
+    const ua = navigator.userAgent;
+    const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(ua);
+    function micHelp(error) {
+      let steps;
+      if (iOS && /CriOS|FxiOS|EdgiOS/.test(ua)) {
+        const app = /CriOS/.test(ua) ? "Chrome" : /FxiOS/.test(ua) ? "Firefox" : "Edge";
+        steps = [`Open the iPhone Settings app → Apps → ${app}.`, "Turn on Microphone.", "Come back here and reload this page."];
+      } else if (iOS) {
+        steps = ["Tap the page settings button (aA) at the edge of the address bar.", "Tap Website Settings → Microphone → Allow.", "Reload this page."];
+        if (error === "service-not-allowed") steps.push("Still blocked? In the Settings app, go to General → Keyboard and turn on Enable Dictation.");
+      } else if (android) {
+        steps = ["Tap the icon at the left of the web address.", "Tap Permissions → Microphone → Allow.", "Reload this page.",
+                 "Still blocked? In the phone's Settings app, open Apps → your browser → Permissions → Microphone → Allow."];
+      } else {
+        steps = ["Click the icon at the left of the web address.", "Set Microphone to Allow.", "Reload this page."];
+      }
+      showBubble("Microphone is blocked", "Your browser is blocking the microphone for this site, so it won't ask again. To talk with me:",
+        el("ol", { class: "help" }, ...steps.map((t) => el("li", {}, t))), "Or just type your question below.");
+      setMood("idle");
+    }
+    let blocked = false;
+    function setBlocked(on) {
+      blocked = on;
+      if (on) mic.dataset.blocked = "true"; else delete mic.dataset.blocked;
+      const label = on ? "Microphone blocked: how to turn it on" : "Ask with your voice";
+      mic.setAttribute("aria-label", label); mic.title = label;
+    }
+    // Where the browser can tell us, know about a block before the tap, and notice when it's lifted.
+    navigator.permissions?.query({ name: "microphone" }).then((st) => {
+      setBlocked(st.state === "denied");
+      st.onchange = () => setBlocked(st.state === "denied");
+    }).catch(() => {});
+
     mic.addEventListener("click", () => {
       if (rec) { rec.stop(); return; }
       stopTalking();
+      if (blocked) { micHelp("not-allowed"); return; }
       rec = new Recognition();
       rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 1;
       let finalText = "";
@@ -1472,7 +1515,7 @@
       };
       rec.onerror = (e) => {
         if (e.error === "no-speech") showBubble("Microphone", "I didn't hear anything. Tap the mic and try again, or type your question.");
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") showBubble("Microphone", "I can't hear you. Allow the microphone for this site, or type your question.");
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") { setBlocked(true); micHelp(e.error); }
       };
       rec.onend = () => {
         mic.setAttribute("aria-pressed", "false"); rec = null;
