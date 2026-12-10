@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TyzcSRdcnK5lUrlCcd3g414Pvhdjndqv2b+X/wbsBHs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eDhpwXsH0uIFaYPtxJY7zu4475OrUweInnv6u8v2eDM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -75,6 +75,7 @@
     transition: background-color .15s var(--ease), box-shadow .15s var(--ease), transform .15s var(--ease); }
   .pill svg { width: 16px; height: 16px; transition: transform .15s var(--ease); }
   .pill:active { transform: scale(.98); }
+  .pill[hidden] { display: none; }
   @media (hover: hover) { .pill:hover { background: var(--iris-hover); box-shadow: 0 0 26px rgba(122, 92, 255, .5); } .pill:hover svg { transform: translateX(3px); } }
   .pill[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--control); }
   .pill[aria-expanded="true"] svg { transform: rotate(90deg); }
@@ -140,9 +141,13 @@
   .holo::before { content: ""; position: absolute; inset: 10% 20%; border-radius: 50%; background: radial-gradient(closest-side, var(--aura), transparent); opacity: 0; transition: opacity .4s; pointer-events: none; }
   body[data-mood="listening"] .holo::before, body[data-mood="thinking"] .holo::before, body[data-mood="talking"] .holo::before { opacity: .35; }
   /* his mouth opens and closes smoothly, at an uneven pace, only while his voice is playing */
+  /* three poses of the same Socrates: flying in, waving hello, answering. One shows at a time. */
+  .hero .hero-img:not(:first-child) { position: absolute; inset: 0; }
+  .hero .hero-img { opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s, filter .4s; }
+  body[data-pose="initial"] .pose-initial, body[data-pose="hello"] .pose-hello, body[data-pose="answer"] .pose-answer { opacity: 1; visibility: visible; }
   .hero-mouth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .hero-mouth .mouth { transform-box: fill-box; transform-origin: 50% 8%; transform: scaleY(0); opacity: 0; }
-  body[data-talking="true"] .hero-mouth .mouth { opacity: 1; animation: talk-mouth 1.8s infinite; }
+  body[data-pose="answer"][data-talking="true"] .hero-mouth .mouth { opacity: 1; animation: talk-mouth 1.8s infinite; }
   @keyframes talk-mouth {
     0% { transform: scaleY(.05); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
     11% { transform: scaleY(.85); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
@@ -349,15 +354,15 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body data-mood="idle" data-talking="false">
+<body data-mood="idle" data-talking="false" data-pose="initial">
 <svg class="sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <g class="field"><g class="lines" stroke="#a08cff" stroke-width=".8"><line x1="726" y1="557" x2="762" y2="609" stroke-opacity="0.2"/><line x1="726" y1="557" x2="830" y2="635" stroke-opacity="0.05"/><line x1="726" y1="557" x2="768" y2="647" stroke-opacity="0.12"/><line x1="726" y1="557" x2="742" y2="540" stroke-opacity="0.29"/><line x1="726" y1="557" x2="617" y2="519" stroke-opacity="0.08"/><line x1="726" y1="557" x2="717" y2="625" stroke-opacity="0.19"/><line x1="726" y1="557" x2="728" y2="621" stroke-opacity="0.2"/><line x1="726" y1="557" x2="743" y2="645" stroke-opacity="0.14"/><line x1="725" y1="841" x2="676" y2="889" stroke-opacity="0.19"/><line x1="725" y1="841" x2="772" y2="721" stroke-opacity="0.05"/><line x1="725" y1="841" x2="634" y2="780" stroke-opacity="0.09"/><line x1="725" y1="841" x2="660" y2="877" stroke-opacity="0.18"/><line x1="725" y1="841" x2="858" y2="779" stroke-opacity="0.01"/><line x1="762" y1="609" x2="830" y2="635" stroke-opacity="0.18"/><line x1="762" y1="609" x2="768" y2="647" stroke-opacity="0.26"/><line x1="762" y1="609" x2="772" y2="721" stroke-opacity="0.09"/><line x1="762" y1="609" x2="742" y2="540" stroke-opacity="0.18"/><line x1="762" y1="609" x2="717" y2="625" stroke-opacity="0.24"/><line x1="762" y1="609" x2="728" y2="621" stroke-opacity="0.27"/><line x1="762" y1="609" x2="878" y2="647" stroke-opacity="0.07"/><line x1="762" y1="609" x2="743" y2="645" stroke-opacity="0.26"/><line x1="762" y1="609" x2="852" y2="679" stroke-opacity="0.09"/><line x1="493" y1="107" x2="404" y2="117" stroke-opacity="0.14"/><line x1="493" y1="107" x2="409" y2="202" stroke-opacity="0.05"/><line x1="493" y1="107" x2="612" y2="32" stroke-opacity="0.02"/><line x1="493" y1="107" x2="419" y2="31" stroke-opacity="0.1"/><line x1="493" y1="107" x2="564" y2="99" stroke-opacity="0.18"/><line x1="949" y1="400" x2="1017" y2="522" stroke-opacity="0.03"/><line x1="1034" y1="618" x2="1045" y2="684" stroke-opacity="0.2"/><line x1="1034" y1="618" x2="1033" y2="561" stroke-opacity="0.22"/><line x1="1034" y1="618" x2="1017" y2="522" stroke-opacity="0.12"/><line x1="113" y1="203" x2="135" y2="107" stroke-opacity="0.12"/><line x1="113" y1="203" x2="142" y2="66" stroke-opacity="0.02"/><line x1="113" y1="203" x2="164" y2="153" stroke-opacity="0.18"/><line x1="1234" y1="333" x2="1124" y2="323" stroke-opacity="0.09"/><line x1="1234" y1="333" x2="1341" y2="391" stroke-opacity="0.07"/><line x1="1234" y1="333" x2="1234" y2="279" stroke-opacity="0.22"/><line x1="1234" y1="333" x2="1202" y2="442" stroke-opacity="0.09"/><line x1="830" y1="635" x2="768" y2="647" stroke-opacity="0.2"/><line x1="830" y1="635" x2="772" y2="721" stroke-opacity="0.11"/><line x1="830" y1="635" x2="742" y2="540" stroke-opacity="0.05"/><line x1="830" y1="635" x2="717" y2="625" stroke-opacity="0.08"/><line x1="830" y1="635" x2="728" y2="621" stroke-opacity="0.11"/><line x1="830" y1="635" x2="878" y2="647" stroke-opacity="0.23"/><line x1="830" y1="635" x2="743" y2="645" stroke-opacity="0.15"/><line x1="830" y1="635" x2="858" y2="779" stroke-opacity="0.01"/><line x1="830" y1="635" x2="852" y2="679" stroke-opacity="0.23"/><line x1="733" y1="287" x2="797" y2="252" stroke-opacity="0.18"/><line x1="733" y1="287" x2="677" y2="284" stroke-opacity="0.22"/><line x1="1124" y1="323" x2="1234" y2="279" stroke-opacity="0.07"/><line x1="1124" y1="323" x2="1134" y2="192" stroke-opacity="0.04"/><line x1="1124" y1="323" x2="1202" y2="442" stroke-opacity="0.02"/><line x1="66" y1="561" x2="44" y2="414" stroke-opacity="0.0"/><line x1="66" y1="561" x2="35" y2="606" stroke-opacity="0.22"/><line x1="66" y1="561" x2="137" y2="544" stroke-opacity="0.18"/><line x1="66" y1="561" x2="66" y2="597" stroke-opacity="0.26"/><line x1="66" y1="561" x2="85" y2="700" stroke-opacity="0.02"/><line x1="1341" y1="391" x2="1393" y2="389" stroke-opacity="0.23"/><line x1="1341" y1="391" x2="1202" y2="442" stroke-opacity="0.01"/><line x1="353" y1="910" x2="327" y2="932" stroke-opacity="0.27"/><line x1="353" y1="910" x2="457" y2="901" stroke-opacity="0.11"/><line x1="353" y1="910" x2="353" y2="884" stroke-opacity="0.29"/><line x1="353" y1="910" x2="345" y2="837" stroke-opacity="0.18"/><line x1="1549" y1="402" x2="1516" y2="484" stroke-opacity="0.14"/><line x1="1549" y1="402" x2="1495" y2="493" stroke-opacity="0.1"/><line x1="1234" y1="279" x2="1134" y2="192" stroke-opacity="0.04"/><line x1="44" y1="414" x2="44" y2="374" stroke-opacity="0.26"/><line x1="44" y1="414" x2="128" y2="415" stroke-opacity="0.15"/><line x1="404" y1="117" x2="305" y2="168" stroke-opacity="0.09"/><line x1="404" y1="117" x2="409" y2="202" stroke-opacity="0.15"/><line x1="404" y1="117" x2="419" y2="31" stroke-opacity="0.15"/><line x1="404" y1="117" x2="336" y2="183" stroke-opacity="0.13"/><line x1="404" y1="117" x2="347" y2="149" stroke-opacity="0.2"/><line x1="297" y1="557" x2="330" y2="434" stroke-opacity="0.05"/><line x1="297" y1="557" x2="196" y2="472" stroke-opacity="0.04"/><line x1="297" y1="557" x2="252" y2="516" stroke-opacity="0.21"/><line x1="1557" y1="759" x2="1515" y2="677" stroke-opacity="0.14"/><line x1="202" y1="424" x2="349" y2="399" stroke-opacity="0.0"/><line x1="202" y1="424" x2="128" y2="415" stroke-opacity="0.18"/><line x1="202" y1="424" x2="295" y2="374" stroke-opacity="0.1"/><line x1="202" y1="424" x2="137" y2="544" stroke-opacity="0.03"/><line x1="202" y1="424" x2="330" y2="434" stroke-opacity="0.05"/><line x1="202" y1="424" x2="196" y2="472" stroke-opacity="0.24"/><line x1="202" y1="424" x2="252" y2="516" stroke-opacity="0.11"/><line x1="1368" y1="956" x2="1257" y2="898" stroke-opacity="0.06"/><line x1="1368" y1="956" x2="1425" y2="856" stroke-opacity="0.08"/><line x1="349" y1="399" x2="295" y2="374" stroke-opacity="0.21"/><line x1="349" y1="399" x2="330" y2="434" stroke-opacity="0.26"/><line x1="35" y1="606" x2="137" y2="544" stroke-opacity="0.07"/><line x1="35" y1="606" x2="66" y2="597" stroke-opacity="0.27"/><line x1="35" y1="606" x2="85" y2="700" stroke-opacity="0.1"/><line x1="135" y1="107" x2="142" y2="66" stroke-opacity="0.25"/><line x1="135" y1="107" x2="164" y2="153" stroke-opacity="0.22"/><line x1="44" y1="374" x2="128" y2="415" stroke-opacity="0.13"/><line x1="1516" y1="484" x2="1495" y2="493" stroke-opacity="0.3"/><line x1="305" y1="168" x2="409" y2="202" stroke-opacity="0.09"/><line x1="305" y1="168" x2="164" y2="153" stroke-opacity="0.02"/><line x1="305" y1="168" x2="336" y2="183" stroke-opacity="0.27"/><line x1="305" y1="168" x2="347" y2="149" stroke-opacity="0.24"/><line x1="409" y1="202" x2="336" y2="183" stroke-opacity="0.17"/><line x1="409" y1="202" x2="347" y2="149" stroke-opacity="0.16"/><line x1="327" y1="932" x2="457" y2="901" stroke-opacity="0.04"/><line x1="327" y1="932" x2="353" y2="884" stroke-opacity="0.22"/><line x1="327" y1="932" x2="345" y2="837" stroke-opacity="0.12"/><line x1="142" y1="66" x2="164" y2="153" stroke-opacity="0.14"/><line x1="1522" y1="249" x2="1514" y2="128" stroke-opacity="0.07"/><line x1="676" y1="889" x2="634" y2="780" stroke-opacity="0.08"/><line x1="676" y1="889" x2="660" y2="877" stroke-opacity="0.3"/><line x1="294" y1="712" x2="419" y2="706" stroke-opacity="0.06"/><line x1="294" y1="712" x2="420" y2="664" stroke-opacity="0.04"/><line x1="294" y1="712" x2="345" y2="837" stroke-opacity="0.03"/><line x1="768" y1="647" x2="772" y2="721" stroke-opacity="0.18"/><line x1="768" y1="647" x2="742" y2="540" stroke-opacity="0.09"/><line x1="768" y1="647" x2="717" y2="625" stroke-opacity="0.22"/><line x1="768" y1="647" x2="728" y2="621" stroke-opacity="0.24"/><line x1="768" y1="647" x2="878" y2="647" stroke-opacity="0.09"/><line x1="768" y1="647" x2="743" y2="645" stroke-opacity="0.29"/><line x1="768" y1="647" x2="852" y2="679" stroke-opacity="0.14"/><line x1="457" y1="901" x2="353" y2="884" stroke-opacity="0.1"/><line x1="457" y1="901" x2="345" y2="837" stroke-opacity="0.05"/><line x1="128" y1="415" x2="137" y2="544" stroke-opacity="0.05"/><line x1="128" y1="415" x2="196" y2="472" stroke-opacity="0.14"/><line x1="295" y1="374" x2="330" y2="434" stroke-opacity="0.19"/><line x1="295" y1="374" x2="196" y2="472" stroke-opacity="0.02"/><line x1="295" y1="374" x2="252" y2="516" stroke-opacity="0.0"/><line x1="1045" y1="684" x2="1033" y2="561" stroke-opacity="0.06"/><line x1="940" y1="907" x2="1017" y2="974" stroke-opacity="0.11"/><line x1="940" y1="907" x2="862" y2="929" stroke-opacity="0.16"/><line x1="1114" y1="944" x2="1017" y2="974" stroke-opacity="0.12"/><line x1="1114" y1="944" x2="1129" y2="932" stroke-opacity="0.3"/><line x1="772" y1="721" x2="626" y2="726" stroke-opacity="0.01"/><line x1="772" y1="721" x2="717" y2="625" stroke-opacity="0.09"/><line x1="772" y1="721" x2="728" y2="621" stroke-opacity="0.09"/><line x1="772" y1="721" x2="878" y2="647" stroke-opacity="0.05"/><line x1="772" y1="721" x2="743" y2="645" stroke-opacity="0.16"/><line x1="772" y1="721" x2="858" y2="779" stroke-opacity="0.11"/><line x1="772" y1="721" x2="852" y2="679" stroke-opacity="0.14"/><line x1="137" y1="544" x2="66" y2="597" stroke-opacity="0.14"/><line x1="137" y1="544" x2="196" y2="472" stroke-opacity="0.13"/><line x1="137" y1="544" x2="252" y2="516" stroke-opacity="0.07"/><line x1="1257" y1="898" x2="1129" y2="932" stroke-opacity="0.04"/><line x1="1257" y1="898" x2="1236" y2="785" stroke-opacity="0.08"/><line x1="1367" y1="570" x2="1495" y2="493" stroke-opacity="0.0"/><line x1="612" y1="32" x2="726" y2="92" stroke-opacity="0.05"/><line x1="612" y1="32" x2="730" y2="44" stroke-opacity="0.07"/><line x1="612" y1="32" x2="564" y2="99" stroke-opacity="0.16"/><line x1="1017" y1="974" x2="1129" y2="932" stroke-opacity="0.07"/><line x1="626" y1="726" x2="717" y2="625" stroke-opacity="0.03"/><line x1="626" y1="726" x2="634" y2="780" stroke-opacity="0.22"/><line x1="626" y1="726" x2="728" y2="621" stroke-opacity="0.01"/><line x1="626" y1="726" x2="743" y2="645" stroke-opacity="0.02"/><line x1="742" y1="540" x2="617" y2="519" stroke-opacity="0.05"/><line x1="742" y1="540" x2="717" y2="625" stroke-opacity="0.14"/><line x1="742" y1="540" x2="728" y2="621" stroke-opacity="0.16"/><line x1="742" y1="540" x2="743" y2="645" stroke-opacity="0.1"/><line x1="66" y1="597" x2="85" y2="700" stroke-opacity="0.11"/><line x1="419" y1="31" x2="347" y2="149" stroke-opacity="0.03"/><line x1="336" y1="183" x2="347" y2="149" stroke-opacity="0.27"/><line x1="797" y1="252" x2="677" y2="284" stroke-opacity="0.06"/><line x1="330" y1="434" x2="196" y2="472" stroke-opacity="0.03"/><line x1="330" y1="434" x2="252" y2="516" stroke-opacity="0.09"/><line x1="1393" y1="389" x2="1495" y2="493" stroke-opacity="0.01"/><line x1="196" y1="472" x2="252" y2="516" stroke-opacity="0.18"/><line x1="617" y1="519" x2="717" y2="625" stroke-opacity="0.01"/><line x1="726" y1="92" x2="730" y2="44" stroke-opacity="0.24"/><line x1="1033" y1="561" x2="1017" y2="522" stroke-opacity="0.25"/><line x1="717" y1="625" x2="728" y2="621" stroke-opacity="0.32"/><line x1="717" y1="625" x2="743" y2="645" stroke-opacity="0.27"/><line x1="717" y1="625" x2="852" y2="679" stroke-opacity="0.01"/><line x1="419" y1="706" x2="420" y2="664" stroke-opacity="0.25"/><line x1="862" y1="929" x2="858" y2="779" stroke-opacity="0.0"/><line x1="634" y1="780" x2="660" y2="877" stroke-opacity="0.12"/><line x1="728" y1="621" x2="743" y2="645" stroke-opacity="0.28"/><line x1="728" y1="621" x2="852" y2="679" stroke-opacity="0.03"/><line x1="878" y1="647" x2="743" y2="645" stroke-opacity="0.04"/><line x1="878" y1="647" x2="858" y2="779" stroke-opacity="0.04"/><line x1="878" y1="647" x2="852" y2="679" stroke-opacity="0.25"/><line x1="743" y1="645" x2="852" y2="679" stroke-opacity="0.09"/><line x1="353" y1="884" x2="345" y2="837" stroke-opacity="0.24"/><line x1="858" y1="779" x2="852" y2="679" stroke-opacity="0.12"/></g><g class="tw t0"><circle cx="726" cy="557" r="2.5" fill="#d46bff"/><circle cx="493" cy="107" r="2.3" fill="#7a5cff"/><circle cx="113" cy="203" r="1.4" fill="#7a5cff"/><circle cx="733" cy="287" r="2.6" fill="#7a5cff"/><circle cx="1341" cy="391" r="2.5" fill="#7a5cff"/><circle cx="1234" cy="279" r="1.1" fill="#2fc7b4"/><circle cx="297" cy="557" r="1.7" fill="#ffcf33"/><circle cx="1368" cy="956" r="1.9" fill="#7a5cff"/><circle cx="35" cy="606" r="2.3" fill="#d46bff"/><circle cx="1516" cy="484" r="1.9" fill="#d46bff"/><circle cx="327" cy="932" r="2.4" fill="#6aa8ff"/><circle cx="676" cy="889" r="1.8" fill="#6aa8ff"/><circle cx="457" cy="901" r="1.3" fill="#7a5cff"/><circle cx="164" cy="153" r="1.7" fill="#2fc7b4"/><circle cx="1114" cy="944" r="1.0" fill="#7a5cff"/><circle cx="1257" cy="898" r="1.6" fill="#d46bff"/><circle cx="612" cy="32" r="1.1" fill="#7a5cff"/><circle cx="742" cy="540" r="1.8" fill="#6aa8ff"/><circle cx="419" cy="31" r="1.5" fill="#6aa8ff"/><circle cx="330" cy="434" r="2.3" fill="#ffcf33"/><circle cx="1129" cy="932" r="1.4" fill="#ffcf33"/><circle cx="726" cy="92" r="1.1" fill="#6aa8ff"/><circle cx="730" cy="44" r="2.3" fill="#ffcf33"/><circle cx="1515" cy="677" r="1.3" fill="#d46bff"/><circle cx="862" cy="929" r="1.8" fill="#ffcf33"/><circle cx="728" cy="621" r="2.5" fill="#d46bff"/><circle cx="353" cy="884" r="2.6" fill="#2fc7b4"/><circle cx="677" cy="284" r="2.5" fill="#ffcf33"/><circle cx="252" cy="516" r="2.2" fill="#d46bff"/><circle cx="1017" cy="522" r="2.3" fill="#6aa8ff"/></g><g class="tw t1"><circle cx="725" cy="841" r="1.3" fill="#6aa8ff"/><circle cx="949" cy="400" r="1.7" fill="#6aa8ff"/><circle cx="1234" cy="333" r="1.9" fill="#ffcf33"/><circle cx="1124" cy="323" r="1.4" fill="#2fc7b4"/><circle cx="353" cy="910" r="1.1" fill="#d46bff"/><circle cx="44" cy="414" r="2.5" fill="#ffcf33"/><circle cx="1557" cy="759" r="1.7" fill="#d46bff"/><circle cx="349" cy="399" r="2.4" fill="#6aa8ff"/><circle cx="135" cy="107" r="1.9" fill="#ffcf33"/><circle cx="305" cy="168" r="2.5" fill="#6aa8ff"/><circle cx="142" cy="66" r="1.2" fill="#6aa8ff"/><circle cx="294" cy="712" r="1.1" fill="#ffcf33"/><circle cx="128" cy="415" r="1.4" fill="#7a5cff"/><circle cx="1045" cy="684" r="1.9" fill="#ffcf33"/><circle cx="772" cy="721" r="1.5" fill="#7a5cff"/><circle cx="1425" cy="856" r="1.7" fill="#7a5cff"/><circle cx="1017" cy="974" r="2.4" fill="#2fc7b4"/><circle cx="66" cy="597" r="1.8" fill="#ffcf33"/><circle cx="336" cy="183" r="2.4" fill="#d46bff"/><circle cx="1393" cy="389" r="1.9" fill="#2fc7b4"/><circle cx="196" cy="472" r="2.5" fill="#d46bff"/><circle cx="85" cy="700" r="1.9" fill="#2fc7b4"/><circle cx="1236" cy="785" r="2.6" fill="#7a5cff"/><circle cx="419" cy="706" r="2.2" fill="#6aa8ff"/><circle cx="634" cy="780" r="2.4" fill="#7a5cff"/><circle cx="878" cy="647" r="1.8" fill="#2fc7b4"/><circle cx="858" cy="779" r="1.5" fill="#7a5cff"/><circle cx="1282" cy="81" r="2.3" fill="#ffcf33"/><circle cx="1495" cy="493" r="2.5" fill="#7a5cff"/><circle cx="420" cy="664" r="2.5" fill="#6aa8ff"/></g><g class="tw t2"><circle cx="762" cy="609" r="1.3" fill="#d46bff"/><circle cx="1034" cy="618" r="2.3" fill="#7a5cff"/><circle cx="830" cy="635" r="1.8" fill="#7a5cff"/><circle cx="66" cy="561" r="1.2" fill="#7a5cff"/><circle cx="1549" cy="402" r="1.1" fill="#ffcf33"/><circle cx="404" cy="117" r="1.1" fill="#d46bff"/><circle cx="202" cy="424" r="1.3" fill="#2fc7b4"/><circle cx="177" cy="970" r="1.3" fill="#2fc7b4"/><circle cx="44" cy="374" r="2.0" fill="#ffcf33"/><circle cx="409" cy="202" r="2.2" fill="#6aa8ff"/><circle cx="1522" cy="249" r="2.1" fill="#2fc7b4"/><circle cx="768" cy="647" r="2.0" fill="#7a5cff"/><circle cx="295" cy="374" r="1.9" fill="#ffcf33"/><circle cx="940" cy="907" r="1.8" fill="#2fc7b4"/><circle cx="137" cy="544" r="2.2" fill="#ffcf33"/><circle cx="1367" cy="570" r="2.0" fill="#d46bff"/><circle cx="626" cy="726" r="1.9" fill="#d46bff"/><circle cx="1514" cy="128" r="2.2" fill="#d46bff"/><circle cx="797" cy="252" r="1.6" fill="#2fc7b4"/><circle cx="347" cy="149" r="1.6" fill="#7a5cff"/><circle cx="617" cy="519" r="2.1" fill="#6aa8ff"/><circle cx="1033" cy="561" r="2.0" fill="#d46bff"/><circle cx="717" cy="625" r="2.0" fill="#2fc7b4"/><circle cx="1134" cy="192" r="1.4" fill="#2fc7b4"/><circle cx="660" cy="877" r="1.6" fill="#d46bff"/><circle cx="743" cy="645" r="1.3" fill="#7a5cff"/><circle cx="564" cy="99" r="1.7" fill="#6aa8ff"/><circle cx="852" cy="679" r="2.5" fill="#d46bff"/><circle cx="1202" cy="442" r="1.9" fill="#6aa8ff"/><circle cx="345" cy="837" r="2.5" fill="#6aa8ff"/></g></g>
 </svg>
 <a class="skip" href="#background">Skip to Gilberto's experience and projects</a>
 <header class="topbar">
-  <a class="brand" href="./"><i aria-hidden="true"></i>Socrates</a>
+  <a class="brand" href="./"><i aria-hidden="true"></i>About Me</a>
   <span class="links"><a href="../">Kenji</a></span>
-  <button type="button" class="pill" id="open-socrates" aria-controls="stage" aria-expanded="false">Ask Socrates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button type="button" class="pill" id="open-socrates" aria-controls="stage" aria-expanded="false" hidden>Ask Socrates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </header>
 <div class="page">
 
@@ -366,11 +371,6 @@
       <h1>Gilberto Castañeda</h1>
       <p class="role">Senior Software QA Engineer · 14+ years in mobile, web and API testing</p>
       <p class="facts">Grimsby, Ontario, Canada · Open to remote work · Authorized to work in Canada</p>
-      <div class="id-links">
-        <a id="linkedin-link" href="https://www.linkedin.com/in/gcastaned">LinkedIn</a>
-        <button type="button" id="show-exp" data-tab="tab-exp" aria-controls="background" aria-pressed="true">Experience</button>
-        <button type="button" id="show-ai" data-tab="tab-ai" aria-controls="background" aria-pressed="false">Projects</button>
-      </div>
     </header>
 
     <section class="stage" id="stage" aria-labelledby="ask-heading" hidden>
@@ -379,13 +379,13 @@
         <button type="button" class="close" id="close-socrates">Hide Socrates</button>
       </div>
       <div class="bubble-wrap">
-        <div class="bubble" id="bubble" role="region" aria-label="Socrates' answer" aria-live="polite" tabindex="0"><span class="q">Ask Socrates</span><span id="greeting">What do you want to know about Gilberto? Type a question to interact with me.</span></div>
+        <div class="bubble" id="bubble" role="region" aria-label="Socrates' answer" aria-live="polite" tabindex="0"><span class="q">Ask Socrates</span><span id="greeting">Hello! What do you want to know about Gilberto? Type your question and tap on the Ask button.</span></div>
         <div class="next" id="next" hidden>
           <p>Try one of these</p>
           <div class="chips" id="next-chips" role="group" aria-label="Next steps"></div>
         </div>
       </div>
-<div class="holo"><div class="hero"><img class="hero-img" src="socrates-thinking.png" width="1344" height="756" decoding="async" alt="Socrates in a white robe and blue sash, hand on his beard, pointing ahead as he rides a glowing comet"><svg class="hero-mouth" viewBox="0 0 1344 756" aria-hidden="true"><g class="mouth"><path d="M742 168 Q752 165.5 762 168 Q761 180 752 181 Q743 180 742 168 Z" fill="#5a1f24" stroke="#3a2418" stroke-width="1.2"/><path d="M745 168.6 Q752 167.2 759 168.6 L758 170.4 Q752 169.4 746 170.4 Z" fill="#f4ede2"/><ellipse cx="752" cy="178" rx="5" ry="2.2" fill="#d9707e"/></g></svg></div><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="holo"><div class="hero"><img class="hero-img pose-initial" src="socrates-initial.png" width="1344" height="756" decoding="async" alt="Socrates in a white robe, smiling and pointing ahead as he flies in, riding a glowing comet"><img class="hero-img pose-hello" src="socrates-hello.png" width="1344" height="756" decoding="async" alt="Socrates in a white robe and blue sash, smiling and waving hello, standing on a glowing comet"><img class="hero-img pose-answer" src="socrates-answer.png" width="1344" height="756" decoding="async" alt="Socrates in a white robe and blue sash, hand on his chin, answering from his glowing comet"><svg class="hero-mouth" viewBox="0 0 1344 756" aria-hidden="true"><g class="mouth"><path d="M751 165 Q760 162.5 769 165 Q768 175.5 760 176.5 Q752 175.5 751 165 Z" fill="#5a1f24" stroke="#3a2418" stroke-width="1.2"/><path d="M754 165.6 Q760 164.2 766 165.6 L765 167.4 Q760 166.4 755 167.4 Z" fill="#f4ede2"/><ellipse cx="760" cy="173.8" rx="5" ry="2" fill="#d9707e"/></g></svg></div><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="status" id="status" aria-hidden="true"></div>
       <label class="ask-label" for="question">Your question about Gilberto</label>
       <form class="ask" id="ask" autocomplete="off" aria-label="Ask Socrates">
@@ -1121,6 +1121,10 @@
   ];
 
   const FALLBACK = "Hmm, that is not in Gilberto's record, and I won't guess. Try one of these questions, or reach him on LinkedIn.";
+  // What Socrates says when he arrives, and when he's ready for the next question
+  const GREETING_MIC = "Hello! What do you want to know about Gilberto? Tap on the microphone icon to speak with me, or type your question and tap on the Ask button.";
+  const GREETING_TYPE = "Hello! What do you want to know about Gilberto? Type your question and tap on the Ask button.";
+  const AGAIN = "Do you have another question?";
   // ---------- end of wiki data ----------
 
   const $ = (id) => document.getElementById(id);
@@ -1145,7 +1149,12 @@
   function card(item, kind) {
     const btn = el("button", { class: "speak", type: "button", "aria-label": `Ask Socrates about ${item.role ? item.role + " at " : ""}${item.org}` },
       el("span", { "aria-hidden": "true" }, "🔊 "), "Ask Socrates");
-    btn.addEventListener("click", () => { answer(spoken(item), `${item.role ? item.role + " at " : ""}${item.org}`); showSocrates(); });
+    btn.addEventListener("click", () => {
+      const reply = () => { clearPoseTimers(); setPose("answer"); answer(spoken(item), `${item.role ? item.role + " at " : ""}${item.org}`); };
+      // The first time, Socrates flies in and says hello before answering; after that he answers straight away.
+      if (!greeted && !socratesOpen()) { openSocrates(false, false); greet(reply); }
+      else { reply(); showSocrates(); }
+    });
     const actions = el("div", { class: "card-actions" }, btn);
     if (item.results) actions.append(el("a", { class: "speak results", href: `results.html#${item.id}`, "aria-label": `Test results for ${item.org}` },
       el("span", { "aria-hidden": "true" }, "✓ "), "Test results"));
@@ -1176,8 +1185,7 @@
 
   // ---------- tabs ----------
   const tabs = [$("tab-exp"), $("tab-ai")];
-  // The Experience and Projects panel is shown from the start; the header buttons switch between its tabs.
-  const showButtons = [$("show-exp"), $("show-ai")];
+  // The Experience and Projects panel is shown from the start; its tabs switch between the two lists.
   function selectTab(tab) {
     $("background").hidden = false;
     tabs.forEach((t) => {
@@ -1185,12 +1193,7 @@
       t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
       $(t.getAttribute("aria-controls")).hidden = !on;
     });
-    showButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab.id));
   }
-  showButtons.forEach((b) => b.addEventListener("click", () => {
-    selectTab($(b.dataset.tab));
-    if (stacked.matches && socratesOpen()) $("background").scrollIntoView({ behavior: "smooth", block: "start" });
-  }));
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => selectTab(t));
     t.addEventListener("keydown", (e) => {
@@ -1263,28 +1266,29 @@
   document.addEventListener("keydown", unlockSpeech, { once: true, capture: true });
 
   let speechRun = 0;
-  function speak(text) {
-    if (muted) { setMood("idle"); return; }
+  function speak(text, onDone) {
+    const finish = () => { if (onDone) onDone(); };
+    if (muted) { setMood("idle"); finish(); return; }
     stopSound();
     const run = ++speechRun;
     const mine = () => run === speechRun;
     player.muted = false;
     player.src = clipName(text);
     player.onplaying = () => { if (mine()) { body.dataset.talking = "true"; setMood("talking", "Speaking…"); } };
-    player.onended = () => { if (mine()) { body.dataset.talking = "false"; setMood("idle"); } };
-    player.onerror = () => { if (mine()) synthSpeak(text, run); };
-    player.play().catch((e) => { if (mine() && e.name !== "AbortError") synthSpeak(text, run); });
+    player.onended = () => { if (mine()) { body.dataset.talking = "false"; setMood("idle"); finish(); } };
+    player.onerror = () => { if (mine()) synthSpeak(text, run, finish); };
+    player.play().catch((e) => { if (mine() && e.name !== "AbortError") synthSpeak(text, run, finish); });
   }
   function stopSound() { player.pause(); if (synth) synth.cancel(); }
 
   // Backup: the browser's own voice, used only when a recording can't be played.
-  function synthSpeak(text, run) {
-    if (!synth) { setMood("idle"); return; }
+  function synthSpeak(text, run, finish = () => {}) {
+    if (!synth) { setMood("idle"); finish(); return; }
     synth.cancel();
     // Speak sentence by sentence: Android Chrome cuts off long utterances, and it lets Stop act at once.
     const parts = text.replace(/linkedin\.com\/in\/gcastaned/, "LinkedIn, slash in, slash g castaned")
                       .match(/[^.!?]+[.!?]*/g).map((t) => t.trim()).filter(Boolean);
-    const done = () => { if (run === speechRun) { body.dataset.talking = "false"; setMood("idle"); } };
+    const done = () => { if (run === speechRun) { body.dataset.talking = "false"; setMood("idle"); finish(); } };
     // Friendly and natural, with a short breath between sentences.
     const say = (i) => {
       if (run !== speechRun) return;
@@ -1306,7 +1310,7 @@
     // Safari sometimes pauses speech when the tab regains focus; nudge it along.
     if (synth.paused) synth.resume();
   }
-  function stopTalking() { speechRun++; stopSound(); body.dataset.talking = "false"; setMood("idle"); }
+  function stopTalking() { clearPoseTimers(); speechRun++; stopSound(); body.dataset.talking = "false"; setMood("idle"); }
   function updateMute() {
     $("muteBtn").replaceChildren(el("span", { "aria-hidden": "true" }, muted ? "🔇 " : "🔊 "), muted ? "Turn voice on" : "Turn voice off");
   }
@@ -1329,16 +1333,44 @@
     try { localStorage.setItem("socrates-motion", paused ? "paused" : "on"); } catch (e) {}
   });
 
-  function showBubble(label, text) {
+  function showBubble(label, ...content) {
     const b = $("bubble");
-    b.replaceChildren(el("span", { class: "q" }, label), text);
+    b.replaceChildren(el("span", { class: "q" }, label), ...content);
     b.scrollTop = 0;
   }
-  function answer(text, label) {
+  function answer(text, label, onDone) {
     $("next").hidden = true;
     showBubble(label, text);
     setMood("thinking", "Thinking…");
-    speak(text);
+    speak(text, onDone);
+  }
+  // His poses: "initial" while he flies in, "hello" (waving) when he greets the visitor or invites another
+  // question, "answer" (hand on chin, mouth moving) while he gives an answer.
+  const greetingEl = $("greeting");
+  let greetingText = GREETING_TYPE;
+  let poseTimer, againTimer;
+  let greeted = false;   // he says hello only the first time he is opened
+  function setPose(pose) { body.dataset.pose = pose; }
+  function clearPoseTimers() { clearTimeout(poseTimer); clearTimeout(againTimer); }
+  // then = what he does after the greeting (a card's answer). The greeting stays up at least 1.5 seconds,
+  // so it can be read even with the voice off. Closing Socrates cancels it (stopTalking clears the timers).
+  function greet(then) {
+    greeted = true;
+    clearPoseTimers();
+    setPose("initial");
+    $("next").hidden = true;
+    showBubble("Ask Socrates", greetingEl);
+    // as he lands (when his bubble appears), he switches to waving and says hello
+    poseTimer = setTimeout(() => {
+      setPose("hello");
+      const start = Date.now();
+      speak(greetingText, then && (() => { poseTimer = setTimeout(then, Math.max(0, 1500 - (Date.now() - start))); }));
+    }, paused ? 300 : 1200);
+  }
+  function askAgain() {
+    setPose("hello");
+    showBubble("Socrates", AGAIN);
+    speak(AGAIN);
   }
   // "stacked" = Socrates above the panel (phones in portrait), the same breakpoints as the page's CSS
   const narrow = window.matchMedia("(max-width: 960px)");
@@ -1346,11 +1378,15 @@
   const stacked = { get matches() { return narrow.matches && !sideways.matches; } };
   function flash(card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
   // Socrates (his bubble, the avatar and the question box) stays hidden until the visitor asks for him:
-  // the header's Ask Socrates button, an Ask Socrates button on a card, or a question.
+  // an Ask Socrates button on a card, or a question. The header's Ask Socrates button is hidden but kept,
+  // because it records whether Socrates is open (aria-expanded).
   const openBtn = $("open-socrates");
+  let returnFocus = null;   // the control that opened Socrates gets focus back when he is hidden
   const socratesOpen = () => !$("stage").hidden;
-  function openSocrates(focusInput) {
+  function openSocrates(focusInput, greeting = true) {
     const wasOpen = socratesOpen();
+    if (!wasOpen) returnFocus = document.activeElement;
+    if (!wasOpen && greeting) greet();
     $("stage").hidden = false;
     body.dataset.socrates = "open";
     openBtn.setAttribute("aria-expanded", "true");
@@ -1362,11 +1398,12 @@
     $("stage").hidden = true;
     body.dataset.socrates = "closed";
     openBtn.setAttribute("aria-expanded", "false");
-    openBtn.focus();
+    if (!openBtn.hidden) openBtn.focus();
+    else if (returnFocus && returnFocus.isConnected && returnFocus !== document.body) returnFocus.focus();
   }
   openBtn.addEventListener("click", () => openSocrates(!window.matchMedia("(pointer: coarse)").matches));
   $("close-socrates").addEventListener("click", closeSocrates);
-  function showSocrates() { openSocrates(false); }
+  function showSocrates() { openSocrates(false, false); }
   // When Socrates doesn't know, offer the first three suggested questions, the projects and LinkedIn,
   // so a visitor always has a next step.
   function nextSteps(show) {
@@ -1398,7 +1435,10 @@
     sparkle();
     const found = findAnswer(question);
     if (found.tab) selectTab($(found.tab));
-    answer(found.text, `You asked: ${question}`);
+    clearPoseTimers();
+    setPose("answer");
+    // 10 seconds after he finishes the answer, he waves again and asks for another question
+    answer(found.text, `You asked: ${question}`, () => { againTimer = setTimeout(askAgain, 10000); });
     nextSteps(found.text === FALLBACK);
     if (found.card) {
       flash($(found.card));
@@ -1416,8 +1456,9 @@
     const mic = $("mic");
     mic.hidden = false;
     // where voice input works, invite the visitor to use the microphone
-    $("greeting").replaceChildren("What do you want to know about Gilberto? Tap on ",
-      el("span", { "aria-hidden": "true" }, "🎙️"), el("span", { class: "sr-only" }, "the microphone button"), " to interact with me.");
+    greetingText = GREETING_MIC;
+    greetingEl.replaceChildren("Hello! What do you want to know about Gilberto? Tap on the microphone ",
+      el("span", { "aria-hidden": "true" }, "🎙️"), " to speak with me, or type your question and tap on the Ask button.");
     let rec = null;
     mic.addEventListener("click", () => {
       if (rec) { rec.stop(); return; }

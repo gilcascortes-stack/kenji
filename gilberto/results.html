@@ -78,12 +78,12 @@
   <header class="top">
     <h1>Test results</h1>
     <p>Automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
-    <p class="totals">153 passed · 2 failed · the failures are real app bugs the tests found</p>
+    <p class="totals">165 passed · 2 failed · the failures are real app bugs the tests found</p>
   </header>
 <section class="project" id="kenji" aria-labelledby="kenji-h">
   <div class="project-head"><h2 id="kenji-h">Kenji · voice assistant for macOS</h2><a class="back" href="./#kenji">Back to Socrates</a></div>
   <p class="what">Tests of the Kenji project's public website: the Socrates portfolio page.</p>
-  <p class="totals">140 passed · 0 failed</p>
+  <p class="totals">152 passed · 0 failed</p>
 <section class="group" id="playwright">
   <h3>Socrates page in the browser</h3>
   <p class="what">Checks the page the way a recruiter uses it: what shows on the first screen, the answers to typed and suggested questions, the next steps when Socrates doesn't know, the voice setting and the page's privacy.</p>
@@ -91,14 +91,14 @@
     <li><strong>Verified with:</strong> Playwright 1.65.1</li>
     <li><strong>Where:</strong> Chrome · phone, Safari engine · iPhone, Chrome · desktop</li>
     <li><strong>Last run:</strong> December 9, 2026</li>
-    <li><strong>Results:</strong> 98 passed · 0 failed</li>
+    <li><strong>Results:</strong> 110 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Chrome · phone</th><th scope="col">Safari engine · iPhone</th><th scope="col">Chrome · desktop</th></tr></thead>
     <tbody>
-<tr><th scope="row">Name, role and LinkedIn are visible on the first screen without scrolling</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Name and role are visible on the first screen without scrolling</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Location, remote work and work authorization are shown without asking</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The LinkedIn button goes to Gilberto's profile</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The top header says About Me, with no Ask Socrates, LinkedIn, Experience or Projects buttons</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The page script runs under its security policy with no errors</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">No sound loads before the visitor taps something</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">A question shows its answer and loads its voice clip</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
@@ -113,7 +113,7 @@
 <tr><th scope="row">The page doesn't scroll sideways on a narrow phone</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r skipped">– Not applicable</span></td></tr>
 <tr><th scope="row">Shared links show Gilberto's name and role as the preview</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The page sends nothing to other websites</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The header shows LinkedIn only, without a Test results button</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The header has no Test results button</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Each tested project has a Test results button next to Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The pomodoro Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The kenji Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
@@ -121,7 +121,10 @@
 <tr><th scope="row">The results page has no Back to Socrates button at the top, only one beside each project name</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Back to Socrates returns to that project's card in the Projects tab</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Experience and Projects show first; Socrates appears only after tapping Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">Socrates is Gilberto's own comet image, served from the site, with a description</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Socrates' three poses are Gilberto's own comet images, served from the site, with descriptions</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The first card opens Socrates: he flies in, waves hello, gives that card's answer, then answers questions and asks for another 10 seconds later</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Socrates says hello out loud the first time a card opens him</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">After the first time, a card's Ask Socrates answers straight away without greeting again</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">An Ask Socrates button on a job card opens Socrates with that answer</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Asking Socrates about a project opens the Projects section</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The avatar image fades into the night sky instead of showing hard edges</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
@@ -129,6 +132,7 @@
 <tr><th scope="row">The hologram stands still for visitors who ask for reduced motion</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The greeting invites the visitor to tap the microphone where voice input works</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The speech bubble never overlaps the Socrates image, even while it floats</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">His mouth stays closed until his voice plays, then opens and closes</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
 </section>
