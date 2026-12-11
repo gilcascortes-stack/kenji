@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
-<title>Kenji — voice assistant for macOS</title>
-<meta name="description" content="Kenji turns what you say into terminal commands on your Mac, and runs them only after you say yes.">
+<title>Socrates — a voice assistant, measured with evals</title>
+<meta name="description" content="Socrates answers recruiters' questions about Gilberto Castañeda out loud, never guesses, and is scored by evals on every change.">
 <style>
   /* Design tokens: "Constellation", after the Dala system on styles.refero.design.
-     Pure black, large light headlines, no cards or shadows; violet only for filled buttons, Kenji's yellow for labels.
+     Pure black, large light headlines, no cards or shadows; violet only for filled buttons, yellow for labels.
      Everything here is CSS and inline SVG: the page still runs no script. */
   :root {
     color-scheme: dark;
@@ -80,7 +80,7 @@
   .talk { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 20px 28px; margin-top: 36px; align-items: baseline; }
   @media (max-width: 640px) { .talk { grid-template-columns: minmax(0, 1fr); gap: 6px; } .talk .who { margin-top: 14px; } }
   .who { font: 600 12px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
-  .who.kenji { color: var(--iris-text); }
+  .who.bot { color: var(--iris-text); }
   .said { margin: 0; color: var(--bone); font: 300 clamp(22px, 3vw, 30px)/1.35 var(--font); letter-spacing: -.015em; }
   .said .w { animation: lit .35s var(--ease) both; animation-delay: calc(1.1s + var(--i) * .16s); }
   @keyframes lit { from { opacity: .18; } }
@@ -129,6 +129,22 @@
   .two li { position: relative; padding-left: 26px; }
   .two li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px rgba(255, 207, 51, .6); }
 
+  /* evals: big numbers, then one bar per question group */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; margin-top: 40px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat b { display: block; color: var(--bone); font: 300 clamp(40px, 6vw, 60px)/1 var(--font); letter-spacing: -.04em; }
+  .stat span { display: block; margin-top: 10px; font-size: 15px; color: var(--ash); }
+  .groups { margin: 40px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; max-width: 640px; }
+  .groups li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 3.6em; align-items: center; gap: 16px; font-size: 16px; }
+  @media (max-width: 560px) { .groups li { grid-template-columns: minmax(0, 1fr) 3.6em; } .groups .track { grid-column: 1 / -1; grid-row: 2; } }
+  .groups .track { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+  .groups .track i { display: block; height: 100%; border-radius: 3px; background: var(--iris-text); transform-origin: left; animation: grow 1.2s var(--ease) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .groups em { font-style: normal; color: var(--bone); text-align: right; }
+  .evals-note { margin: 30px 0 0; max-width: 40em; }
+  .evals-note a { color: var(--bone); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .evals-note a:hover { text-decoration-color: var(--sun); }
+
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(72px, 10vw, 120px);
     padding: 24px 0 max(36px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ash); }
   footer .meta { font: 600 12px var(--font); letter-spacing: .06em; text-transform: uppercase; }
@@ -143,19 +159,19 @@
   <g class="field"><g class="lines" stroke="#a08cff" stroke-width=".8"><line x1="726" y1="557" x2="762" y2="609" stroke-opacity="0.2"/><line x1="726" y1="557" x2="830" y2="635" stroke-opacity="0.05"/><line x1="726" y1="557" x2="768" y2="647" stroke-opacity="0.12"/><line x1="726" y1="557" x2="742" y2="540" stroke-opacity="0.29"/><line x1="726" y1="557" x2="617" y2="519" stroke-opacity="0.08"/><line x1="726" y1="557" x2="717" y2="625" stroke-opacity="0.19"/><line x1="726" y1="557" x2="728" y2="621" stroke-opacity="0.2"/><line x1="726" y1="557" x2="743" y2="645" stroke-opacity="0.14"/><line x1="725" y1="841" x2="676" y2="889" stroke-opacity="0.19"/><line x1="725" y1="841" x2="772" y2="721" stroke-opacity="0.05"/><line x1="725" y1="841" x2="634" y2="780" stroke-opacity="0.09"/><line x1="725" y1="841" x2="660" y2="877" stroke-opacity="0.18"/><line x1="725" y1="841" x2="858" y2="779" stroke-opacity="0.01"/><line x1="762" y1="609" x2="830" y2="635" stroke-opacity="0.18"/><line x1="762" y1="609" x2="768" y2="647" stroke-opacity="0.26"/><line x1="762" y1="609" x2="772" y2="721" stroke-opacity="0.09"/><line x1="762" y1="609" x2="742" y2="540" stroke-opacity="0.18"/><line x1="762" y1="609" x2="717" y2="625" stroke-opacity="0.24"/><line x1="762" y1="609" x2="728" y2="621" stroke-opacity="0.27"/><line x1="762" y1="609" x2="878" y2="647" stroke-opacity="0.07"/><line x1="762" y1="609" x2="743" y2="645" stroke-opacity="0.26"/><line x1="762" y1="609" x2="852" y2="679" stroke-opacity="0.09"/><line x1="493" y1="107" x2="404" y2="117" stroke-opacity="0.14"/><line x1="493" y1="107" x2="409" y2="202" stroke-opacity="0.05"/><line x1="493" y1="107" x2="612" y2="32" stroke-opacity="0.02"/><line x1="493" y1="107" x2="419" y2="31" stroke-opacity="0.1"/><line x1="493" y1="107" x2="564" y2="99" stroke-opacity="0.18"/><line x1="949" y1="400" x2="1017" y2="522" stroke-opacity="0.03"/><line x1="1034" y1="618" x2="1045" y2="684" stroke-opacity="0.2"/><line x1="1034" y1="618" x2="1033" y2="561" stroke-opacity="0.22"/><line x1="1034" y1="618" x2="1017" y2="522" stroke-opacity="0.12"/><line x1="113" y1="203" x2="135" y2="107" stroke-opacity="0.12"/><line x1="113" y1="203" x2="142" y2="66" stroke-opacity="0.02"/><line x1="113" y1="203" x2="164" y2="153" stroke-opacity="0.18"/><line x1="1234" y1="333" x2="1124" y2="323" stroke-opacity="0.09"/><line x1="1234" y1="333" x2="1341" y2="391" stroke-opacity="0.07"/><line x1="1234" y1="333" x2="1234" y2="279" stroke-opacity="0.22"/><line x1="1234" y1="333" x2="1202" y2="442" stroke-opacity="0.09"/><line x1="830" y1="635" x2="768" y2="647" stroke-opacity="0.2"/><line x1="830" y1="635" x2="772" y2="721" stroke-opacity="0.11"/><line x1="830" y1="635" x2="742" y2="540" stroke-opacity="0.05"/><line x1="830" y1="635" x2="717" y2="625" stroke-opacity="0.08"/><line x1="830" y1="635" x2="728" y2="621" stroke-opacity="0.11"/><line x1="830" y1="635" x2="878" y2="647" stroke-opacity="0.23"/><line x1="830" y1="635" x2="743" y2="645" stroke-opacity="0.15"/><line x1="830" y1="635" x2="858" y2="779" stroke-opacity="0.01"/><line x1="830" y1="635" x2="852" y2="679" stroke-opacity="0.23"/><line x1="733" y1="287" x2="797" y2="252" stroke-opacity="0.18"/><line x1="733" y1="287" x2="677" y2="284" stroke-opacity="0.22"/><line x1="1124" y1="323" x2="1234" y2="279" stroke-opacity="0.07"/><line x1="1124" y1="323" x2="1134" y2="192" stroke-opacity="0.04"/><line x1="1124" y1="323" x2="1202" y2="442" stroke-opacity="0.02"/><line x1="66" y1="561" x2="44" y2="414" stroke-opacity="0.0"/><line x1="66" y1="561" x2="35" y2="606" stroke-opacity="0.22"/><line x1="66" y1="561" x2="137" y2="544" stroke-opacity="0.18"/><line x1="66" y1="561" x2="66" y2="597" stroke-opacity="0.26"/><line x1="66" y1="561" x2="85" y2="700" stroke-opacity="0.02"/><line x1="1341" y1="391" x2="1393" y2="389" stroke-opacity="0.23"/><line x1="1341" y1="391" x2="1202" y2="442" stroke-opacity="0.01"/><line x1="353" y1="910" x2="327" y2="932" stroke-opacity="0.27"/><line x1="353" y1="910" x2="457" y2="901" stroke-opacity="0.11"/><line x1="353" y1="910" x2="353" y2="884" stroke-opacity="0.29"/><line x1="353" y1="910" x2="345" y2="837" stroke-opacity="0.18"/><line x1="1549" y1="402" x2="1516" y2="484" stroke-opacity="0.14"/><line x1="1549" y1="402" x2="1495" y2="493" stroke-opacity="0.1"/><line x1="1234" y1="279" x2="1134" y2="192" stroke-opacity="0.04"/><line x1="44" y1="414" x2="44" y2="374" stroke-opacity="0.26"/><line x1="44" y1="414" x2="128" y2="415" stroke-opacity="0.15"/><line x1="404" y1="117" x2="305" y2="168" stroke-opacity="0.09"/><line x1="404" y1="117" x2="409" y2="202" stroke-opacity="0.15"/><line x1="404" y1="117" x2="419" y2="31" stroke-opacity="0.15"/><line x1="404" y1="117" x2="336" y2="183" stroke-opacity="0.13"/><line x1="404" y1="117" x2="347" y2="149" stroke-opacity="0.2"/><line x1="297" y1="557" x2="330" y2="434" stroke-opacity="0.05"/><line x1="297" y1="557" x2="196" y2="472" stroke-opacity="0.04"/><line x1="297" y1="557" x2="252" y2="516" stroke-opacity="0.21"/><line x1="1557" y1="759" x2="1515" y2="677" stroke-opacity="0.14"/><line x1="202" y1="424" x2="349" y2="399" stroke-opacity="0.0"/><line x1="202" y1="424" x2="128" y2="415" stroke-opacity="0.18"/><line x1="202" y1="424" x2="295" y2="374" stroke-opacity="0.1"/><line x1="202" y1="424" x2="137" y2="544" stroke-opacity="0.03"/><line x1="202" y1="424" x2="330" y2="434" stroke-opacity="0.05"/><line x1="202" y1="424" x2="196" y2="472" stroke-opacity="0.24"/><line x1="202" y1="424" x2="252" y2="516" stroke-opacity="0.11"/><line x1="1368" y1="956" x2="1257" y2="898" stroke-opacity="0.06"/><line x1="1368" y1="956" x2="1425" y2="856" stroke-opacity="0.08"/><line x1="349" y1="399" x2="295" y2="374" stroke-opacity="0.21"/><line x1="349" y1="399" x2="330" y2="434" stroke-opacity="0.26"/><line x1="35" y1="606" x2="137" y2="544" stroke-opacity="0.07"/><line x1="35" y1="606" x2="66" y2="597" stroke-opacity="0.27"/><line x1="35" y1="606" x2="85" y2="700" stroke-opacity="0.1"/><line x1="135" y1="107" x2="142" y2="66" stroke-opacity="0.25"/><line x1="135" y1="107" x2="164" y2="153" stroke-opacity="0.22"/><line x1="44" y1="374" x2="128" y2="415" stroke-opacity="0.13"/><line x1="1516" y1="484" x2="1495" y2="493" stroke-opacity="0.3"/><line x1="305" y1="168" x2="409" y2="202" stroke-opacity="0.09"/><line x1="305" y1="168" x2="164" y2="153" stroke-opacity="0.02"/><line x1="305" y1="168" x2="336" y2="183" stroke-opacity="0.27"/><line x1="305" y1="168" x2="347" y2="149" stroke-opacity="0.24"/><line x1="409" y1="202" x2="336" y2="183" stroke-opacity="0.17"/><line x1="409" y1="202" x2="347" y2="149" stroke-opacity="0.16"/><line x1="327" y1="932" x2="457" y2="901" stroke-opacity="0.04"/><line x1="327" y1="932" x2="353" y2="884" stroke-opacity="0.22"/><line x1="327" y1="932" x2="345" y2="837" stroke-opacity="0.12"/><line x1="142" y1="66" x2="164" y2="153" stroke-opacity="0.14"/><line x1="1522" y1="249" x2="1514" y2="128" stroke-opacity="0.07"/><line x1="676" y1="889" x2="634" y2="780" stroke-opacity="0.08"/><line x1="676" y1="889" x2="660" y2="877" stroke-opacity="0.3"/><line x1="294" y1="712" x2="419" y2="706" stroke-opacity="0.06"/><line x1="294" y1="712" x2="420" y2="664" stroke-opacity="0.04"/><line x1="294" y1="712" x2="345" y2="837" stroke-opacity="0.03"/><line x1="768" y1="647" x2="772" y2="721" stroke-opacity="0.18"/><line x1="768" y1="647" x2="742" y2="540" stroke-opacity="0.09"/><line x1="768" y1="647" x2="717" y2="625" stroke-opacity="0.22"/><line x1="768" y1="647" x2="728" y2="621" stroke-opacity="0.24"/><line x1="768" y1="647" x2="878" y2="647" stroke-opacity="0.09"/><line x1="768" y1="647" x2="743" y2="645" stroke-opacity="0.29"/><line x1="768" y1="647" x2="852" y2="679" stroke-opacity="0.14"/><line x1="457" y1="901" x2="353" y2="884" stroke-opacity="0.1"/><line x1="457" y1="901" x2="345" y2="837" stroke-opacity="0.05"/><line x1="128" y1="415" x2="137" y2="544" stroke-opacity="0.05"/><line x1="128" y1="415" x2="196" y2="472" stroke-opacity="0.14"/><line x1="295" y1="374" x2="330" y2="434" stroke-opacity="0.19"/><line x1="295" y1="374" x2="196" y2="472" stroke-opacity="0.02"/><line x1="295" y1="374" x2="252" y2="516" stroke-opacity="0.0"/><line x1="1045" y1="684" x2="1033" y2="561" stroke-opacity="0.06"/><line x1="940" y1="907" x2="1017" y2="974" stroke-opacity="0.11"/><line x1="940" y1="907" x2="862" y2="929" stroke-opacity="0.16"/><line x1="1114" y1="944" x2="1017" y2="974" stroke-opacity="0.12"/><line x1="1114" y1="944" x2="1129" y2="932" stroke-opacity="0.3"/><line x1="772" y1="721" x2="626" y2="726" stroke-opacity="0.01"/><line x1="772" y1="721" x2="717" y2="625" stroke-opacity="0.09"/><line x1="772" y1="721" x2="728" y2="621" stroke-opacity="0.09"/><line x1="772" y1="721" x2="878" y2="647" stroke-opacity="0.05"/><line x1="772" y1="721" x2="743" y2="645" stroke-opacity="0.16"/><line x1="772" y1="721" x2="858" y2="779" stroke-opacity="0.11"/><line x1="772" y1="721" x2="852" y2="679" stroke-opacity="0.14"/><line x1="137" y1="544" x2="66" y2="597" stroke-opacity="0.14"/><line x1="137" y1="544" x2="196" y2="472" stroke-opacity="0.13"/><line x1="137" y1="544" x2="252" y2="516" stroke-opacity="0.07"/><line x1="1257" y1="898" x2="1129" y2="932" stroke-opacity="0.04"/><line x1="1257" y1="898" x2="1236" y2="785" stroke-opacity="0.08"/><line x1="1367" y1="570" x2="1495" y2="493" stroke-opacity="0.0"/><line x1="612" y1="32" x2="726" y2="92" stroke-opacity="0.05"/><line x1="612" y1="32" x2="730" y2="44" stroke-opacity="0.07"/><line x1="612" y1="32" x2="564" y2="99" stroke-opacity="0.16"/><line x1="1017" y1="974" x2="1129" y2="932" stroke-opacity="0.07"/><line x1="626" y1="726" x2="717" y2="625" stroke-opacity="0.03"/><line x1="626" y1="726" x2="634" y2="780" stroke-opacity="0.22"/><line x1="626" y1="726" x2="728" y2="621" stroke-opacity="0.01"/><line x1="626" y1="726" x2="743" y2="645" stroke-opacity="0.02"/><line x1="742" y1="540" x2="617" y2="519" stroke-opacity="0.05"/><line x1="742" y1="540" x2="717" y2="625" stroke-opacity="0.14"/><line x1="742" y1="540" x2="728" y2="621" stroke-opacity="0.16"/><line x1="742" y1="540" x2="743" y2="645" stroke-opacity="0.1"/><line x1="66" y1="597" x2="85" y2="700" stroke-opacity="0.11"/><line x1="419" y1="31" x2="347" y2="149" stroke-opacity="0.03"/><line x1="336" y1="183" x2="347" y2="149" stroke-opacity="0.27"/><line x1="797" y1="252" x2="677" y2="284" stroke-opacity="0.06"/><line x1="330" y1="434" x2="196" y2="472" stroke-opacity="0.03"/><line x1="330" y1="434" x2="252" y2="516" stroke-opacity="0.09"/><line x1="1393" y1="389" x2="1495" y2="493" stroke-opacity="0.01"/><line x1="196" y1="472" x2="252" y2="516" stroke-opacity="0.18"/><line x1="617" y1="519" x2="717" y2="625" stroke-opacity="0.01"/><line x1="726" y1="92" x2="730" y2="44" stroke-opacity="0.24"/><line x1="1033" y1="561" x2="1017" y2="522" stroke-opacity="0.25"/><line x1="717" y1="625" x2="728" y2="621" stroke-opacity="0.32"/><line x1="717" y1="625" x2="743" y2="645" stroke-opacity="0.27"/><line x1="717" y1="625" x2="852" y2="679" stroke-opacity="0.01"/><line x1="419" y1="706" x2="420" y2="664" stroke-opacity="0.25"/><line x1="862" y1="929" x2="858" y2="779" stroke-opacity="0.0"/><line x1="634" y1="780" x2="660" y2="877" stroke-opacity="0.12"/><line x1="728" y1="621" x2="743" y2="645" stroke-opacity="0.28"/><line x1="728" y1="621" x2="852" y2="679" stroke-opacity="0.03"/><line x1="878" y1="647" x2="743" y2="645" stroke-opacity="0.04"/><line x1="878" y1="647" x2="858" y2="779" stroke-opacity="0.04"/><line x1="878" y1="647" x2="852" y2="679" stroke-opacity="0.25"/><line x1="743" y1="645" x2="852" y2="679" stroke-opacity="0.09"/><line x1="353" y1="884" x2="345" y2="837" stroke-opacity="0.24"/><line x1="858" y1="779" x2="852" y2="679" stroke-opacity="0.12"/></g><g class="tw t0"><circle cx="726" cy="557" r="2.5" fill="#d46bff"/><circle cx="493" cy="107" r="2.3" fill="#7a5cff"/><circle cx="113" cy="203" r="1.4" fill="#7a5cff"/><circle cx="733" cy="287" r="2.6" fill="#7a5cff"/><circle cx="1341" cy="391" r="2.5" fill="#7a5cff"/><circle cx="1234" cy="279" r="1.1" fill="#2fc7b4"/><circle cx="297" cy="557" r="1.7" fill="#ffcf33"/><circle cx="1368" cy="956" r="1.9" fill="#7a5cff"/><circle cx="35" cy="606" r="2.3" fill="#d46bff"/><circle cx="1516" cy="484" r="1.9" fill="#d46bff"/><circle cx="327" cy="932" r="2.4" fill="#6aa8ff"/><circle cx="676" cy="889" r="1.8" fill="#6aa8ff"/><circle cx="457" cy="901" r="1.3" fill="#7a5cff"/><circle cx="164" cy="153" r="1.7" fill="#2fc7b4"/><circle cx="1114" cy="944" r="1.0" fill="#7a5cff"/><circle cx="1257" cy="898" r="1.6" fill="#d46bff"/><circle cx="612" cy="32" r="1.1" fill="#7a5cff"/><circle cx="742" cy="540" r="1.8" fill="#6aa8ff"/><circle cx="419" cy="31" r="1.5" fill="#6aa8ff"/><circle cx="330" cy="434" r="2.3" fill="#ffcf33"/><circle cx="1129" cy="932" r="1.4" fill="#ffcf33"/><circle cx="726" cy="92" r="1.1" fill="#6aa8ff"/><circle cx="730" cy="44" r="2.3" fill="#ffcf33"/><circle cx="1515" cy="677" r="1.3" fill="#d46bff"/><circle cx="862" cy="929" r="1.8" fill="#ffcf33"/><circle cx="728" cy="621" r="2.5" fill="#d46bff"/><circle cx="353" cy="884" r="2.6" fill="#2fc7b4"/><circle cx="677" cy="284" r="2.5" fill="#ffcf33"/><circle cx="252" cy="516" r="2.2" fill="#d46bff"/><circle cx="1017" cy="522" r="2.3" fill="#6aa8ff"/></g><g class="tw t1"><circle cx="725" cy="841" r="1.3" fill="#6aa8ff"/><circle cx="949" cy="400" r="1.7" fill="#6aa8ff"/><circle cx="1234" cy="333" r="1.9" fill="#ffcf33"/><circle cx="1124" cy="323" r="1.4" fill="#2fc7b4"/><circle cx="353" cy="910" r="1.1" fill="#d46bff"/><circle cx="44" cy="414" r="2.5" fill="#ffcf33"/><circle cx="1557" cy="759" r="1.7" fill="#d46bff"/><circle cx="349" cy="399" r="2.4" fill="#6aa8ff"/><circle cx="135" cy="107" r="1.9" fill="#ffcf33"/><circle cx="305" cy="168" r="2.5" fill="#6aa8ff"/><circle cx="142" cy="66" r="1.2" fill="#6aa8ff"/><circle cx="294" cy="712" r="1.1" fill="#ffcf33"/><circle cx="128" cy="415" r="1.4" fill="#7a5cff"/><circle cx="1045" cy="684" r="1.9" fill="#ffcf33"/><circle cx="772" cy="721" r="1.5" fill="#7a5cff"/><circle cx="1425" cy="856" r="1.7" fill="#7a5cff"/><circle cx="1017" cy="974" r="2.4" fill="#2fc7b4"/><circle cx="66" cy="597" r="1.8" fill="#ffcf33"/><circle cx="336" cy="183" r="2.4" fill="#d46bff"/><circle cx="1393" cy="389" r="1.9" fill="#2fc7b4"/><circle cx="196" cy="472" r="2.5" fill="#d46bff"/><circle cx="85" cy="700" r="1.9" fill="#2fc7b4"/><circle cx="1236" cy="785" r="2.6" fill="#7a5cff"/><circle cx="419" cy="706" r="2.2" fill="#6aa8ff"/><circle cx="634" cy="780" r="2.4" fill="#7a5cff"/><circle cx="878" cy="647" r="1.8" fill="#2fc7b4"/><circle cx="858" cy="779" r="1.5" fill="#7a5cff"/><circle cx="1282" cy="81" r="2.3" fill="#ffcf33"/><circle cx="1495" cy="493" r="2.5" fill="#7a5cff"/><circle cx="420" cy="664" r="2.5" fill="#6aa8ff"/></g><g class="tw t2"><circle cx="762" cy="609" r="1.3" fill="#d46bff"/><circle cx="1034" cy="618" r="2.3" fill="#7a5cff"/><circle cx="830" cy="635" r="1.8" fill="#7a5cff"/><circle cx="66" cy="561" r="1.2" fill="#7a5cff"/><circle cx="1549" cy="402" r="1.1" fill="#ffcf33"/><circle cx="404" cy="117" r="1.1" fill="#d46bff"/><circle cx="202" cy="424" r="1.3" fill="#2fc7b4"/><circle cx="177" cy="970" r="1.3" fill="#2fc7b4"/><circle cx="44" cy="374" r="2.0" fill="#ffcf33"/><circle cx="409" cy="202" r="2.2" fill="#6aa8ff"/><circle cx="1522" cy="249" r="2.1" fill="#2fc7b4"/><circle cx="768" cy="647" r="2.0" fill="#7a5cff"/><circle cx="295" cy="374" r="1.9" fill="#ffcf33"/><circle cx="940" cy="907" r="1.8" fill="#2fc7b4"/><circle cx="137" cy="544" r="2.2" fill="#ffcf33"/><circle cx="1367" cy="570" r="2.0" fill="#d46bff"/><circle cx="626" cy="726" r="1.9" fill="#d46bff"/><circle cx="1514" cy="128" r="2.2" fill="#d46bff"/><circle cx="797" cy="252" r="1.6" fill="#2fc7b4"/><circle cx="347" cy="149" r="1.6" fill="#7a5cff"/><circle cx="617" cy="519" r="2.1" fill="#6aa8ff"/><circle cx="1033" cy="561" r="2.0" fill="#d46bff"/><circle cx="717" cy="625" r="2.0" fill="#2fc7b4"/><circle cx="1134" cy="192" r="1.4" fill="#2fc7b4"/><circle cx="660" cy="877" r="1.6" fill="#d46bff"/><circle cx="743" cy="645" r="1.3" fill="#7a5cff"/><circle cx="564" cy="99" r="1.7" fill="#6aa8ff"/><circle cx="852" cy="679" r="2.5" fill="#d46bff"/><circle cx="1202" cy="442" r="1.9" fill="#6aa8ff"/><circle cx="345" cy="837" r="2.5" fill="#6aa8ff"/></g></g>
 </svg>
 <div class="wrap">
-  <nav class="bar" aria-label="Kenji">
-    <a class="brand" href="./"><i aria-hidden="true"></i>Kenji</a>
-    <span class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#safety">Safety</a></span>
-    <a class="pill" href="gilberto/">Meet the creator</a>
+  <nav class="bar" aria-label="Socrates">
+    <a class="brand" href="./"><i aria-hidden="true"></i>Socrates</a>
+    <span class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#evals">Evals</a><a href="#safety">Safety</a></span>
+    <a class="pill" href="gilberto/">Ask Socrates</a>
   </nav>
 
   <header class="hero">
-    <p class="label">Voice assistant for macOS</p>
-    <h1>Speak. Kenji listens, then asks.</h1>
-    <p class="tagline">A voice assistant for your Mac. Say what you want done; Kenji shows the terminal command and runs it only after you say <strong>“yes”</strong>.</p>
+    <p class="label">Voice assistant · Gilberto's portfolio</p>
+    <h1>Ask. Socrates answers, and never guesses.</h1>
+    <p class="tagline">A voice assistant that answers recruiters' questions about Gilberto Castañeda out loud. Every answer comes from his résumé, and every change is <strong>measured with evals</strong>.</p>
     <div class="ctas">
-      <a class="pill" href="gilberto/">Meet the creator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <span class="hint">Talk with <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>K</kbd></span>
+      <a class="pill" href="gilberto/">Ask Socrates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <span class="hint">Speak or type · desktop and phone</span>
     </div>
   </header>
 
@@ -165,49 +181,73 @@
       <h2 id="how">How a conversation goes</h2>
       <div class="talk">
         <span class="who">You</span>
-        <p class="said"><span class="w" style="--i:0">Show</span> <span class="w" style="--i:1">me</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">five</span> <span class="w" style="--i:4">biggest</span> <span class="w" style="--i:5">files</span> <span class="w" style="--i:6">in</span> <span class="w" style="--i:7">my</span> <span class="w" style="--i:8">Downloads</span> <span class="w" style="--i:9">folder.</span></p>
-        <span class="who kenji k1">Kenji</span>
-        <p class="reply k2">Here’s the command: <code>ls -lS ~/Downloads | head -6</code> Shall I run it?</p>
+        <p class="said"><span class="w" style="--i:0">Is</span> <span class="w" style="--i:1">he</span> <span class="w" style="--i:2">open</span> <span class="w" style="--i:3">to</span> <span class="w" style="--i:4">remote</span> <span class="w" style="--i:5">work?</span></p>
+        <span class="who bot k1">Socrates</span>
+        <p class="reply k2">Gilberto is open to remote work. He is based in Grimsby, Ontario, in the Eastern time zone.</p>
         <span class="who y1">You</span>
-        <p class="reply y1"><span class="yes">Yes.</span></p>
-        <span class="who kenji k3">Kenji</span>
-        <p class="reply done k3">Done! The results are next to me.</p>
+        <p class="reply y1"><span class="yes">Is he married?</span></p>
+        <span class="who bot k3">Socrates</span>
+        <p class="reply done k3">Hmm, that is not in Gilberto's record, and I won't guess.</p>
       </div>
-      <div class="status" aria-hidden="true"><span class="listen">Listening</span><span class="think">Thinking</span><span class="wait">Waiting for “yes”</span><span class="ran">Ran after your “yes”</span></div>
+      <div class="status" aria-hidden="true"><span class="listen">Listening</span><span class="think">Finding the answer</span><span class="wait">Speaking</span><span class="ran">Answered from his record</span></div>
     </section>
 
     <section aria-labelledby="features">
       <p class="label">Features</p>
-      <h2 id="features">What Kenji does</h2>
+      <h2 id="features">What Socrates does</h2>
       <div class="feats">
-        <div class="feat"><span class="label">Private</span><h3>Listens on your Mac</h3><p>Speech is transcribed locally with Whisper. Your voice never leaves the computer.</p></div>
-        <div class="feat"><span class="label">Safe</span><h3>Asks before acting</h3><p>Every command is shown first. Deleting, moving, installing, <code>sudo</code> and network commands are flagged as risky.</p></div>
-        <div class="feat"><span class="label">Curious</span><h3>Smart mode</h3><p>Kenji becomes a curious scientist who researches your question on the web and cites his sources.</p></div>
-        <div class="feat"><span class="label">Thoughtful</span><h3>Socratic mode</h3><p>He questions your ideas one step at a time, then sums up what you discovered.</p></div>
+        <div class="feat"><span class="label">Hands-free</span><h3>Speak or type</h3><p>Tap the microphone and ask out loud, or type your question. Works on desktop and phone, in Chrome and Safari.</p></div>
+        <div class="feat"><span class="label">Honest</span><h3>Never guesses</h3><p>Every reply comes from a fixed set of answers written from Gilberto's résumé. If a question isn't covered, he says so and suggests what to ask.</p></div>
+        <div class="feat"><span class="label">Natural</span><h3>Answers out loud</h3><p>Replies are spoken in a natural recorded voice while his mouth moves. One tap mutes him.</p></div>
+        <div class="feat"><span class="label">Helpful</span><h3>Shows the evidence</h3><p>Ask about a job or a project and its card opens, with a link to the tests and evals behind it.</p></div>
       </div>
+    </section>
+
+    <section aria-labelledby="evals">
+<!-- evals:start -->
+      <p class="label">Evals</p>
+      <h2 id="evals">How good are his answers?</h2>
+      <p class="tagline">41 recruiter questions, each with the answer Socrates should give: asked directly, reworded, misspelled, misheard by speech recognition, out of scope, and two questions in one. Every change is scored and compared with the run before.</p>
+      <div class="stats">
+        <div class="stat"><b>68.3%</b><span>Overall correct</span></div>
+        <div class="stat"><b>65.7%</b><span>Questions he should answer, answered right</span></div>
+        <div class="stat"><b>14.3%</b><span>Wrong answers (lower is better)</span></div>
+        <div class="stat"><b>83.3%</b><span>Out-of-scope questions correctly refused</span></div>
+      </div>
+      <ul class="groups" aria-label="Score by question group">
+        <li><span>Asked directly</span><span class="track" aria-hidden="true"><i style="width:100%"></i></span><em>100%</em></li>
+        <li><span>Reworded</span><span class="track" aria-hidden="true"><i style="width:50%"></i></span><em>50%</em></li>
+        <li><span>Misspelled</span><span class="track" aria-hidden="true"><i style="width:33.3%"></i></span><em>33.3%</em></li>
+        <li><span>Misheard by speech recognition</span><span class="track" aria-hidden="true"><i style="width:33.3%"></i></span><em>33.3%</em></li>
+        <li><span>Out of scope</span><span class="track" aria-hidden="true"><i style="width:85.7%"></i></span><em>85.7%</em></li>
+        <li><span>Two questions in one</span><span class="track" aria-hidden="true"><i style="width:100%"></i></span><em>100%</em></li>
+      </ul>
+      <p class="evals-note">From a 65% baseline to 68.3% over 3 runs. Last run December 11, 2026. <a href="gilberto/results.html#evals">See every question and answer</a>.</p>
+<!-- evals:end -->
     </section>
 
     <section class="two">
       <div>
-        <p class="label">Demo</p>
-        <h2 id="see-it">See Kenji in action</h2>
-        <p>Kenji is a personal project, and its code is private. Gilberto demonstrates it, and how he tested it, in interviews. <a href="gilberto/">Ask Socrates about Gilberto</a> to get in touch.</p>
-      </div>
-      <div>
         <p class="label">Trust</p>
         <h2 id="safety">Safety</h2>
         <ul>
-          <li>Kenji runs real shell commands. Read what he proposes before you say yes; silence or any “no” cancels.</li>
-          <li>His window server listens only on <code>127.0.0.1</code>, your own Mac, and needs a secret token before it will start listening or act on anything.</li>
-          <li>Only the transcribed text is sent to Claude, never your audio.</li>
+          <li>No language model: every answer is written in advance from Gilberto's résumé, so Socrates can't make things up.</li>
+          <li>The page sends nothing anywhere. Its security policy blocks every network request, and nothing you type or say is stored.</li>
+          <li>The microphone turns on only when you tap it, and your browser's own speech service turns your voice into text. You can always type instead.</li>
+          <li>If the microphone is blocked, Socrates shows how to turn it back on in your browser.</li>
         </ul>
+      </div>
+      <div>
+        <p class="label">Creator</p>
+        <h2 id="creator">Built and tested by Gilberto</h2>
+        <p>Socrates is a personal project by Gilberto Castañeda, a Senior Software QA Engineer. Its code is private; Gilberto walks through it and runs the evals live in interviews. <a href="gilberto/">Ask Socrates about Gilberto</a> to get in touch.</p>
       </div>
     </section>
   </main>
 
   <footer>
     <span>© 2026 Gilberto Castañeda. All rights reserved.</span>
-    <span class="meta">Local · Whisper · macOS</span>
+    <span class="meta">Voice · Evals · Portfolio</span>
   </footer>
 </div>
 </body>

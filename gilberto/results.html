@@ -7,10 +7,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Test results · Gilberto Castañeda</title>
-<meta name="description" content="Pass/fail results of the automated tests of Gilberto Castañeda's projects: the Socrates page, the Pomodoro Android app and the Clear Night Planner.">
+<title>Test and eval results · Gilberto Castañeda</title>
+<meta name="description" content="Eval scores and pass/fail test results of Gilberto Castañeda's projects: Socrates and his page, the Pomodoro Android app and the Clear Night Planner.">
 <style>
-  /* Design tokens: "Constellation", after the Dala system on styles.refero.design (same as the Kenji and Socrates pages) */
+  /* Design tokens: "Constellation", after the Dala system on styles.refero.design (same as the About Socrates and Socrates pages) */
   :root { color-scheme: dark;
     --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -58,6 +58,11 @@
   .r.passed { color: var(--pass); background: var(--pass-bg); }
   .r.failed { color: var(--fail); background: var(--fail-bg); }
   .r.skipped { color: var(--skip); background: var(--skip-bg); }
+  h4 { margin: 22px 0 6px; font: 600 11px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+  .what strong { color: var(--bone); font-weight: 500; }
+  .sub { display: block; font-size: 13px; color: var(--ash); }
+  .bar { display: inline-block; width: 90px; height: 6px; margin-right: 8px; vertical-align: middle; border-radius: 3px; background: var(--skip-bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--iris-text); }
   footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 14px; text-align: center; color: var(--ash); }
   footer a { color: var(--bone); text-underline-offset: 4px; }
   footer a:hover { text-decoration-color: var(--sun); }
@@ -76,22 +81,100 @@
 <body>
 <main>
   <header class="top">
-    <h1>Test results</h1>
-    <p>Automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
-    <p class="totals">171 passed · 2 failed · the failures are real app bugs the tests found</p>
+    <h1>Test and eval results</h1>
+    <p>Evals and automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only scores and pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
+    <p class="totals">Socrates evals: 68.3% correct · Tests: 177 passed · 2 failed · the failures are real app bugs the tests found</p>
   </header>
-<section class="project" id="kenji" aria-labelledby="kenji-h">
-  <div class="project-head"><h2 id="kenji-h">Kenji · voice assistant for macOS</h2><a class="back" href="./#kenji">Back to Socrates</a></div>
-  <p class="what">Tests of the Kenji project's public website: the Socrates portfolio page.</p>
-  <p class="totals">158 passed · 0 failed</p>
+<section class="project" id="socrates" aria-labelledby="socrates-h">
+  <div class="project-head"><h2 id="socrates-h">Socrates · voice assistant evals</h2><a class="back" href="./#socrates">Back to Socrates</a></div>
+  <p class="what">Evals that score Socrates' answers to recruiter questions, and the automated tests of the page he lives on.</p>
+  <p class="totals">Evals: 68.3% correct · Tests: 164 passed · 0 failed</p>
+<section class="group" id="evals">
+  <h3>Socrates' answers (evals)</h3>
+  <p class="what">Recruiter questions, each with the answer Socrates should give, in six groups: asked directly, reworded, misspelled, misheard by speech recognition, out of scope, and two questions in one. Every answer is graded <strong>correct</strong>, <strong>missed</strong> (he said “I won't guess” when he should have answered), <strong>wrong</strong> (a different answer), or <strong>invented</strong> (he answered a question he should have refused). Each run is saved, so every fix shows up as a before and after.</p>
+  <ul class="meta">
+    <li><strong>Verified with:</strong> Node.js eval runner</li>
+    <li><strong>Where:</strong> Socrates' answer engine, before publishing</li>
+    <li><strong>Last run:</strong> December 11, 2026</li>
+    <li><strong>Score:</strong> 28 of 41 correct · 68.3%</li>
+  </ul>
+  <h4>Scores by run</h4>
+  <table>
+    <thead><tr><th scope="col">Run</th><th scope="col">Questions</th><th scope="col">Overall</th><th scope="col">Answered right</th><th scope="col">Wrong answers</th><th scope="col">Correct refusals</th></tr></thead>
+    <tbody>
+<tr><th scope="row">December 11, 2026<span class="sub">Baseline: first 40 questions, no fixes</span></th><td data-label="Questions">40</td><td data-label="Overall">65%</td><td data-label="Answered right">61.8%</td><td data-label="Wrong answers">17.6%</td><td data-label="Correct refusals">83.3%</td></tr>
+<tr><th scope="row">December 11, 2026<span class="sub">Cause 1: generic words (work, worked, experience, testing) count half</span></th><td data-label="Questions">40</td><td data-label="Overall">67.5%</td><td data-label="Answered right">64.7%</td><td data-label="Wrong answers">14.7%</td><td data-label="Correct refusals">83.3%</td></tr>
+<tr><th scope="row">December 11, 2026<span class="sub">Cause 1 + regression fix: 'where has he worked' key; added q41</span></th><td data-label="Questions">41</td><td data-label="Overall">68.3%</td><td data-label="Answered right">65.7%</td><td data-label="Wrong answers">14.3%</td><td data-label="Correct refusals">83.3%</td></tr>
+    </tbody>
+  </table>
+  <h4>By question group, latest run</h4>
+  <table>
+    <thead><tr><th scope="col">Group</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead>
+    <tbody>
+<tr><th scope="row">Asked directly</th><td data-label="Correct">11 of 11</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
+<tr><th scope="row">Reworded</th><td data-label="Correct">4 of 8</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:50%"></i></span> 50%</td></tr>
+<tr><th scope="row">Misspelled</th><td data-label="Correct">2 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:33.3%"></i></span> 33.3%</td></tr>
+<tr><th scope="row">Misheard by speech recognition</th><td data-label="Correct">2 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:33.3%"></i></span> 33.3%</td></tr>
+<tr><th scope="row">Out of scope</th><td data-label="Correct">6 of 7</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:85.7%"></i></span> 85.7%</td></tr>
+<tr><th scope="row">Two questions in one</th><td data-label="Correct">3 of 3</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
+    </tbody>
+  </table>
+  <h4>Every question, latest run</h4>
+  <table class="qs">
+    <thead><tr><th scope="col">Question</th><th scope="col">Group</th><th scope="col">Should get</th><th scope="col">Socrates gave</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+<tr><th scope="row">Is he authorized to work in Canada?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Is he open to remote work?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Remote work</td><td data-label="Socrates gave">Remote work</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Would he relocate for this job?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Relocation</td><td data-label="Socrates gave">Relocation</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What are his salary expectations?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">Salary, start date and on-site work</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Has he tested mobile apps?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Mobile testing</td><td data-label="Socrates gave">Mobile testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What certifications does he have?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">Certifications</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Has he worked with Appium?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Automation</td><td data-label="Socrates gave">Automation</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Tell me about the Pomodoro app</th><td data-label="Group">Asked directly</td><td data-label="Should get">Pomodoro + Maestro card</td><td data-label="Socrates gave">Pomodoro + Maestro card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What did he do at Scotiabank?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Software QA Agile Tester at Scotiabank card</td><td data-label="Socrates gave">Software QA Agile Tester at Scotiabank card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Has he led a QA team?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Leadership</td><td data-label="Socrates gave">Leadership</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Does he need a work visa to join us?</th><td data-label="Group">Reworded</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Can he work fully from home?</th><td data-label="Group">Reworded</td><td data-label="Should get">Remote work</td><td data-label="Socrates gave">Experience overview</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">How much money does he want?</th><td data-label="Group">Reworded</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">How soon could he join the company?</th><td data-label="Group">Reworded</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">Has he tested native smartphone applications?</th><td data-label="Group">Reworded</td><td data-label="Should get">Mobile testing</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">Does he write automated test scripts?</th><td data-label="Group">Reworded</td><td data-label="Should get">Automation</td><td data-label="Socrates gave">Automation</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What degree does he hold?</th><td data-label="Group">Reworded</td><td data-label="Should get">Education</td><td data-label="Socrates gave">Education</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What was his most recent employer?</th><td data-label="Group">Reworded</td><td data-label="Should get">Senior QA Engineer at Eventbase card</td><td data-label="Socrates gave">Senior QA Engineer at Eventbase card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">is he autorized to work in canda</th><td data-label="Group">Misspelled</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Experience overview</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">what is his sallary expectation</th><td data-label="Group">Misspelled</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">Has he done moblie testing?</th><td data-label="Group">Misspelled</td><td data-label="Should get">Mobile testing</td><td data-label="Socrates gave">Testing and QA</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">does he have certificatons</th><td data-label="Group">Misspelled</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">REMOTE WORK???</th><td data-label="Group">Misspelled</td><td data-label="Should get">Remote work</td><td data-label="Socrates gave">Remote work</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">has he used postmann for apis</th><td data-label="Group">Misspelled</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">API testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">is he authorised to work in canada</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Location</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">does gilbert oh have a work permit</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">is he good at q a</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Testing and QA</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">has he done a p i testing</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">Testing and QA</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">tell me about the pomodoro timer app</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Pomodoro + Maestro card</td><td data-label="Socrates gave">Pomodoro + Maestro card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">does he have an i s t q b certificate</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">Is he married?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">How old is he?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Does he know Kubernetes?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Tell me a joke</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">About Gilberto</td><td data-label="Result"><span class="r failed">✗ Invented</span></td></tr>
+<tr><th scope="row">What's the weather in Toronto today?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What is his favourite food?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Has he used Selenium?</th><td data-label="Group">Out of scope</td><td data-label="Should get">Not in his record</td><td data-label="Socrates gave">Not in his record</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Is he remote and does he need sponsorship?</th><td data-label="Group">Two questions in one</td><td data-label="Should get">Remote work or Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Hi! Has he used Postman for API testing?</th><td data-label="Group">Two questions in one</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">API testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">What tools does he use for mobile automation?</th><td data-label="Group">Two questions in one</td><td data-label="Should get">Automation or Tools or Mobile testing</td><td data-label="Socrates gave">Mobile testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Where has he worked?</th><td data-label="Group">Asked directly</td><td data-label="Should get">Experience overview</td><td data-label="Socrates gave">Experience overview</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+    </tbody>
+  </table>
+</section>
 <section class="group" id="playwright">
   <h3>Socrates page in the browser</h3>
   <p class="what">Checks the page the way a recruiter uses it: what shows on the first screen, the answers to typed and suggested questions, the next steps when Socrates doesn't know, the voice setting and the page's privacy.</p>
   <ul class="meta">
     <li><strong>Verified with:</strong> Playwright 1.65.1</li>
     <li><strong>Where:</strong> Chrome · phone, Safari engine · iPhone, Chrome · desktop</li>
-    <li><strong>Last run:</strong> December 9, 2026</li>
-    <li><strong>Results:</strong> 116 passed · 0 failed</li>
+    <li><strong>Last run:</strong> December 11, 2026</li>
+    <li><strong>Results:</strong> 122 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Chrome · phone</th><th scope="col">Safari engine · iPhone</th><th scope="col">Chrome · desktop</th></tr></thead>
@@ -116,10 +199,10 @@
 <tr><th scope="row">Shared links show Gilberto's name and role as the preview</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The page sends nothing to other websites</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The header has no Test results button</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">Each tested project has a Test results button next to Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The pomodoro Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The kenji Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">The planner Test results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Each tested project has a results button (Test results or Eval results) next to Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The pomodoro results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The socrates results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The planner results button opens that project's results</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The results page has no Back to Socrates button at the top, only one beside each project name</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Back to Socrates returns to that project's card in the Projects tab</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Experience and Projects show first; Socrates appears only after tapping Ask Socrates</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
@@ -135,6 +218,8 @@
 <tr><th scope="row">The greeting invites the visitor to tap the microphone where voice input works</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The speech bubble never overlaps the Socrates image, even while it floats</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">His mouth stays closed until his voice plays, then opens and closes</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">When the microphone was blocked before, tapping it explains how to turn it back on</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">A blocked microphone is marked before the tap, and unmarked once the visitor allows it again</th><td data-label="Chrome · phone"><span class="r passed">✓ Pass</span></td><td data-label="Safari engine · iPhone"><span class="r passed">✓ Pass</span></td><td data-label="Chrome · desktop"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -144,7 +229,7 @@
   <ul class="meta">
     <li><strong>Verified with:</strong> Node.js test runner (script checks)</li>
     <li><strong>Where:</strong> The page's files, before publishing</li>
-    <li><strong>Last run:</strong> December 9, 2026</li>
+    <li><strong>Last run:</strong> December 11, 2026</li>
     <li><strong>Results:</strong> 42 passed · 0 failed</li>
   </ul>
   <table>
@@ -198,7 +283,7 @@
 </section>
 <section class="project" id="pomodoro" aria-labelledby="pomodoro-h">
   <div class="project-head"><h2 id="pomodoro-h">Pomodoro + Maestro</h2><a class="back" href="./#pomodoro">Back to Socrates</a></div>
-  <p class="totals">6 passed · 2 failed</p>
+  <p class="totals">Tests: 6 passed · 2 failed</p>
 <section class="group" id="maestro">
   <h3>Pomodoro Android app</h3>
   <p class="what">UI tests of a small Android timer app, including what happens when the phone is rotated, locked, left and reopened, or when Android closes the app.</p>
@@ -225,7 +310,7 @@
 </section>
 <section class="project" id="planner" aria-labelledby="planner-h">
   <div class="project-head"><h2 id="planner-h">Clear Night Planner · stargazing calendar</h2><a class="back" href="./#planner">Back to Socrates</a></div>
-  <p class="totals">7 passed · 0 failed</p>
+  <p class="totals">Tests: 7 passed · 0 failed</p>
 <section class="group" id="planner-smoke">
   <h3>Clear Night Planner in the browser</h3>
   <p class="what">A smoke test of the published planner page: the calendar, picking a night, the sky filters, night vision mode, the sky events list, and no script errors while using it.</p>

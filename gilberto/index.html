@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-37cQRL0QO6zr9RaVdTzMdnXVT1ipn8KDBzzjnemPmpY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U8PBPJxyZVZ8D2sSi5whrjN+5lpogHmblLWHyRTNJtM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -63,7 +63,7 @@
 
   .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
 
-  /* top bar: Socrates brand, a link back to Kenji, and the Ask Socrates button */
+  /* top bar: brand, a link to the About Socrates page, and the Ask Socrates button */
   .topbar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px;
     max-width: 1200px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); min-height: 72px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--bone); font: 500 17px var(--font); text-decoration: none; margin-right: auto; }
@@ -364,7 +364,7 @@
 <a class="skip" href="#background">Skip to Gilberto's experience and projects</a>
 <header class="topbar">
   <a class="brand" href="./"><i aria-hidden="true"></i>About Me</a>
-  <span class="links"><a href="../">Kenji</a></span>
+  <span class="links"><a href="../">About Socrates</a></span>
   <button type="button" class="pill" id="open-socrates" aria-controls="stage" aria-expanded="false">Ask Socrates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </header>
 <div class="page">
@@ -434,7 +434,7 @@
   <p>Socrates answers only from Gilberto's résumé and projects; he won't make anything up. <a href="results.html">See how this page is tested</a>.</p>
   <p><strong>Accessibility:</strong> this page aims to meet WCAG 2.1 level AA. If anything is hard to use, or you'd like this information in another format, please contact Gilberto on LinkedIn.</p>
   <p><strong>Privacy:</strong> nothing you type or say is stored or sent to Gilberto. If you use the microphone, your browser's own speech service turns it into text.</p>
-  <p>Made with <a href="../">Kenji, Gilberto's voice assistant</a>.</p>
+  <p><a href="../">How Socrates works, and how his answers are evaluated</a>.</p>
 </footer>
 
 <script>
@@ -624,28 +624,31 @@
 
   const PROJECTS = [
     {
-      "id": "kenji",
+      "id": "socrates",
       "keys": [
-        "kenji",
-        "voice",
-        "assistant",
-        "whisper"
+        "evals",
+        "eval",
+        "evaluation",
+        "evaluations",
+        "golden dataset",
+        "voice assistant",
+        "assistant"
       ],
-      "org": "Kenji · voice assistant for macOS",
-      "meta": "Python · Whisper · Claude Code",
-      "summary": "A voice assistant that turns what you say into terminal commands. Speech is transcribed on the Mac with Whisper, and nothing runs until you say yes. It also has a Socratic mode, which inspired this page, and a Smart research mode.",
+      "org": "Socrates · voice assistant evals",
+      "meta": "Node.js · JSONL dataset · Playwright",
+      "summary": "Evals for Socrates, the voice assistant on this page. Forty-one recruiter questions in six groups: asked directly, reworded, misspelled, misheard by speech recognition, out of scope, and two questions in one. Every run is scored and saved, so each fix shows up as a before and after.",
       "points": [
-        "Every command is shown first; risky ones (delete, install, sudo, network) are flagged",
-        "Local window server bound to 127.0.0.1 and protected by a per-session token",
-        "Install tested from a clean clone: dependencies, Whisper model download and transcription"
+        "Each answer is graded correct, missed, wrong, or invented: answering a question he should have refused",
+        "Scores overall accuracy, wrong answers, correct refusals and each question group, compared with the previous run",
+        "A regression the questions didn't cover was caught, fixed, and added as a permanent question"
       ],
       "tags": [
-        "Python",
-        "Whisper",
-        "Claude Code",
-        "Safety by design"
+        "Evals",
+        "Test design",
+        "Node.js",
+        "Playwright"
       ],
-      "results": true
+      "results": "Eval results"
     },
     {
       "id": "pomodoro",
@@ -801,7 +804,7 @@
         "tested this page",
         "how is this page tested"
       ],
-      "answer": "This page and his projects are checked by automated tests: Playwright for this page in Chrome and in Safari's engine, script checks for its content and voice clips, Maestro for his Android app, and Playwright for his Clear Night Planner. In the Projects tab, the Test results button on a project shows each of its checks, the tool that verified it, and whether it passed."
+      "answer": "Socrates' answers are scored by evals: recruiter questions asked directly, reworded, misspelled and misheard. This page and his projects are also checked by automated tests: Playwright for this page in Chrome and in Safari's engine, script checks for its content and voice clips, Maestro for his Android app, and Playwright for his Clear Night Planner. In the Projects tab, the results button on a project shows each of its checks or eval scores, the tool that verified it, and whether it passed."
     },
     {
       "title": "Source code",
@@ -867,6 +870,7 @@
         "work",
         "worked",
         "work history",
+        "where has he worked",
         "jobs",
         "companies",
         "employers"
@@ -941,7 +945,7 @@
         "project",
         "side"
       ],
-      "answer": "He uses AI as a QA multiplier: testRigor for AI-driven smoke tests at work, and Claude Code, Gemini, NotebookLM and ChatGPT day to day. With Claude Code he built Kenji, a voice assistant for macOS, plus test projects with Maestro, Playwright and Jest. Open the Projects tab to see them."
+      "answer": "He uses AI as a QA multiplier: testRigor for AI-driven smoke tests at work, and Claude Code, Gemini, NotebookLM and ChatGPT day to day. With Claude Code he built Socrates, the voice assistant on this page, with evals that score his answers, plus test projects with Maestro, Playwright and Jest. Open the Projects tab to see them."
     },
     {
       "title": "Leadership",
@@ -1159,8 +1163,11 @@
       else { reply(); showSocrates(); }
     });
     const actions = el("div", { class: "card-actions" }, btn);
-    if (item.results) actions.append(el("a", { class: "speak results", href: `results.html#${item.id}`, "aria-label": `Test results for ${item.org}` },
-      el("span", { "aria-hidden": "true" }, "✓ "), "Test results"));
+    if (item.results) {
+      const label = typeof item.results === "string" ? item.results : "Test results";
+      actions.append(el("a", { class: "speak results", href: `results.html#${item.id}`, "aria-label": `${label} for ${item.org}` },
+        el("span", { "aria-hidden": "true" }, "✓ "), label));
+    }
     const heading = el("div", {}, el("h3", {}, kind === "exp" ? item.role : item.org),
                        el("p", { class: "meta" }, kind === "exp" ? `${item.org} · ${item.meta}` : item.meta));
     const article = el("article", { class: "card", id: item.id },
@@ -1210,8 +1217,11 @@
 
   // ---------- the answer engine: matches the question against Gilberto's record ----------
   const normalize = (s) => " " + s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ";
+  // Everyday words that show up in questions about any topic ("worked with Appium",
+  // "authorized to work", "mobile testing"): they count half, so the specific word wins.
+  const GENERIC = new Set(["work", "worked", "experience", "testing"]);
   function score(q, keys) {
-    return keys.reduce((n, k) => n + (q.includes(" " + normalize(k).trim() + " ") ? (k.includes(" ") ? 3 : 2) : 0), 0);
+    return keys.reduce((n, k) => n + (q.includes(" " + normalize(k).trim() + " ") ? (k.includes(" ") ? 3 : GENERIC.has(k) ? 1 : 2) : 0), 0);
   }
   function findAnswer(question) {
     const q = normalize(question);
