@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U8PBPJxyZVZ8D2sSi5whrjN+5lpogHmblLWHyRTNJtM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7ojw41f8mtFWv/hcnUNpB80mhjPlABs3BwI3U/oNC4w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1223,8 +1223,38 @@
   function score(q, keys) {
     return keys.reduce((n, k) => n + (q.includes(" " + normalize(k).trim() + " ") ? (k.includes(" ") ? 3 : GENERIC.has(k) ? 1 : 2) : 0), 0);
   }
+  // Spelling and speech slips. Speech recognition spells out short words letter by letter
+  // ("q a", "a p i", "i s t q b"), so runs of single letters are joined back together. A word that
+  // isn't in any key but is one typo away from exactly one key word ("sallary", "moblie",
+  // "authorised") is read as that word. Words shorter than 5 letters are left alone, to avoid false matches.
+  // Common English words one typo from a keyword but meaning something else ("there", "contract"):
+  // never corrected. Generated from the 20,000 most common English words by `npm run words` in the tests folder.
+  const REAL_WORDS = new Set("alive america americana americas aside authorizes backed backing baked baking banning barking basel bases beach beams bears biased blank blast breach buses carter carver cello charges clause clean clive codec coming contract coping corning couch crate crest dante decent decree durban earning eight employees equality evacuation evans fears fight filed fools gears germany gmail header heading hears herman holden homer homme knight latent leasing least leaving lender lending lester light liver loader loading loving mailed meter might mobil moran mourning mover movie nearly nested nesting nicht notation novice officer olive organ ozone pager paige passes peach pests pissed plain plains planes planned plants playa plone pools prone protect protects qualify ranking react reader reading realm regal regent reich remove renal reset resting revocation right scars score scrub seite sensor serum serviced shack shire shore sight slack slide smart smoker smoky snack sneak sonny spear spite spoke stacy staind stairs stats stays steak steam stick stock stole stone stony stool stools storey storm story stove strand stuart stuck studies studs sturdy suite tailed tasting teach tents terms texts there tiger tight timber timor toons urbana users valuation vectors vested vests vista wears wheat whore wight worker xpress yearly".split(" "));
+  let vocab = null;
+  function oneTypoApart(a, b) {   // one letter added, removed, changed, or two neighbours swapped
+    if (a === b || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    const [short, long] = a.length < b.length ? [a, b] : [b, a];
+    return short.slice(i) === long.slice(i + 1);
+  }
+  function tidy(q) {
+    if (!vocab) vocab = new Set([...TOPICS, ...EXPERIENCE, ...PROJECTS].flatMap((t) => t.keys.flatMap((k) => normalize(k).trim().split(" "))));
+    const words = q.trim().split(" "), out = [];
+    for (let i = 0; i < words.length; ) {
+      let j = i;
+      while (j < words.length && /^[a-z]$/.test(words[j])) j++;
+      if (j - i >= 2) { out.push(words.slice(i, j).join("")); i = j; } else out.push(words[i++]);
+    }
+    return " " + out.map((w) => {
+      if (w.length < 5 || vocab.has(w) || REAL_WORDS.has(w)) return w;
+      const near = [...vocab].filter((v) => v.length >= 4 && oneTypoApart(w, v));
+      return near.length === 1 ? near[0] : w;
+    }).join(" ") + " ";
+  }
   function findAnswer(question) {
-    const q = normalize(question);
+    const q = tidy(normalize(question));
     let best = { score: 0 };
     for (const t of TOPICS) { const s = score(q, t.keys) * (t.weak ? 0.3 : 1); if (s > best.score) best = { score: s, text: t.answer }; }
     for (const e of EXPERIENCE) { const m = score(q, e.keys), s = m + 4; if (m && s > best.score) best = { score: s, text: spoken(e), card: e.id, tab: "tab-exp" }; }

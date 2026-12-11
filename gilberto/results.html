@@ -83,12 +83,12 @@
   <header class="top">
     <h1>Test and eval results</h1>
     <p>Evals and automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only scores and pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
-    <p class="totals">Socrates evals: 68.3% correct · Tests: 177 passed · 2 failed · the failures are real app bugs the tests found</p>
+    <p class="totals">Socrates evals: 87.8% correct · Tests: 186 passed · 2 failed · the failures are real app bugs the tests found</p>
   </header>
 <section class="project" id="socrates" aria-labelledby="socrates-h">
   <div class="project-head"><h2 id="socrates-h">Socrates · voice assistant evals</h2><a class="back" href="./#socrates">Back to Socrates</a></div>
   <p class="what">Evals that score Socrates' answers to recruiter questions, and the automated tests of the page he lives on.</p>
-  <p class="totals">Evals: 68.3% correct · Tests: 164 passed · 0 failed</p>
+  <p class="totals">Evals: 87.8% correct · Tests: 173 passed · 0 failed</p>
 <section class="group" id="evals">
   <h3>Socrates' answers (evals)</h3>
   <p class="what">Recruiter questions, each with the answer Socrates should give, in six groups: asked directly, reworded, misspelled, misheard by speech recognition, out of scope, and two questions in one. Every answer is graded <strong>correct</strong>, <strong>missed</strong> (he said “I won't guess” when he should have answered), <strong>wrong</strong> (a different answer), or <strong>invented</strong> (he answered a question he should have refused). Each run is saved, so every fix shows up as a before and after.</p>
@@ -96,7 +96,7 @@
     <li><strong>Verified with:</strong> Node.js eval runner</li>
     <li><strong>Where:</strong> Socrates' answer engine, before publishing</li>
     <li><strong>Last run:</strong> December 11, 2026</li>
-    <li><strong>Score:</strong> 28 of 41 correct · 68.3%</li>
+    <li><strong>Score:</strong> 36 of 41 correct · 87.8%</li>
   </ul>
   <h4>Scores by run</h4>
   <table>
@@ -105,6 +105,7 @@
 <tr><th scope="row">December 11, 2026<span class="sub">Baseline: first 40 questions, no fixes</span></th><td data-label="Questions">40</td><td data-label="Overall">65%</td><td data-label="Answered right">61.8%</td><td data-label="Wrong answers">17.6%</td><td data-label="Correct refusals">83.3%</td></tr>
 <tr><th scope="row">December 11, 2026<span class="sub">Cause 1: generic words (work, worked, experience, testing) count half</span></th><td data-label="Questions">40</td><td data-label="Overall">67.5%</td><td data-label="Answered right">64.7%</td><td data-label="Wrong answers">14.7%</td><td data-label="Correct refusals">83.3%</td></tr>
 <tr><th scope="row">December 11, 2026<span class="sub">Cause 1 + regression fix: 'where has he worked' key; added q41</span></th><td data-label="Questions">41</td><td data-label="Overall">68.3%</td><td data-label="Answered right">65.7%</td><td data-label="Wrong answers">14.3%</td><td data-label="Correct refusals">83.3%</td></tr>
+<tr><th scope="row">December 11, 2026<span class="sub">Cause 2: spelling tolerance (one typo, common words protected) + joining spelled-out letters</span></th><td data-label="Questions">41</td><td data-label="Overall">87.8%</td><td data-label="Answered right">88.6%</td><td data-label="Wrong answers">2.9%</td><td data-label="Correct refusals">83.3%</td></tr>
     </tbody>
   </table>
   <h4>By question group, latest run</h4>
@@ -113,8 +114,8 @@
     <tbody>
 <tr><th scope="row">Asked directly</th><td data-label="Correct">11 of 11</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
 <tr><th scope="row">Reworded</th><td data-label="Correct">4 of 8</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:50%"></i></span> 50%</td></tr>
-<tr><th scope="row">Misspelled</th><td data-label="Correct">2 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:33.3%"></i></span> 33.3%</td></tr>
-<tr><th scope="row">Misheard by speech recognition</th><td data-label="Correct">2 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:33.3%"></i></span> 33.3%</td></tr>
+<tr><th scope="row">Misspelled</th><td data-label="Correct">6 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
+<tr><th scope="row">Misheard by speech recognition</th><td data-label="Correct">6 of 6</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
 <tr><th scope="row">Out of scope</th><td data-label="Correct">6 of 7</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:85.7%"></i></span> 85.7%</td></tr>
 <tr><th scope="row">Two questions in one</th><td data-label="Correct">3 of 3</td><td data-label="Score"><span class="bar" aria-hidden="true"><i style="width:100%"></i></span> 100%</td></tr>
     </tbody>
@@ -141,18 +142,18 @@
 <tr><th scope="row">Does he write automated test scripts?</th><td data-label="Group">Reworded</td><td data-label="Should get">Automation</td><td data-label="Socrates gave">Automation</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">What degree does he hold?</th><td data-label="Group">Reworded</td><td data-label="Should get">Education</td><td data-label="Socrates gave">Education</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">What was his most recent employer?</th><td data-label="Group">Reworded</td><td data-label="Should get">Senior QA Engineer at Eventbase card</td><td data-label="Socrates gave">Senior QA Engineer at Eventbase card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
-<tr><th scope="row">is he autorized to work in canda</th><td data-label="Group">Misspelled</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Experience overview</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
-<tr><th scope="row">what is his sallary expectation</th><td data-label="Group">Misspelled</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
-<tr><th scope="row">Has he done moblie testing?</th><td data-label="Group">Misspelled</td><td data-label="Should get">Mobile testing</td><td data-label="Socrates gave">Testing and QA</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
-<tr><th scope="row">does he have certificatons</th><td data-label="Group">Misspelled</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">is he autorized to work in canda</th><td data-label="Group">Misspelled</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">what is his sallary expectation</th><td data-label="Group">Misspelled</td><td data-label="Should get">Salary, start date and on-site work</td><td data-label="Socrates gave">Salary, start date and on-site work</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">Has he done moblie testing?</th><td data-label="Group">Misspelled</td><td data-label="Should get">Mobile testing</td><td data-label="Socrates gave">Mobile testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">does he have certificatons</th><td data-label="Group">Misspelled</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">Certifications</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">REMOTE WORK???</th><td data-label="Group">Misspelled</td><td data-label="Should get">Remote work</td><td data-label="Socrates gave">Remote work</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">has he used postmann for apis</th><td data-label="Group">Misspelled</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">API testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
-<tr><th scope="row">is he authorised to work in canada</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Location</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">is he authorised to work in canada</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">does gilbert oh have a work permit</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Work authorization</td><td data-label="Socrates gave">Work authorization</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
-<tr><th scope="row">is he good at q a</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Testing and QA</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
-<tr><th scope="row">has he done a p i testing</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">Testing and QA</td><td data-label="Result"><span class="r failed">✗ Wrong</span></td></tr>
+<tr><th scope="row">is he good at q a</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Testing and QA</td><td data-label="Socrates gave">Testing and QA</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
+<tr><th scope="row">has he done a p i testing</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">API testing</td><td data-label="Socrates gave">API testing</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">tell me about the pomodoro timer app</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Pomodoro + Maestro card</td><td data-label="Socrates gave">Pomodoro + Maestro card</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
-<tr><th scope="row">does he have an i s t q b certificate</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r failed">✗ Missed</span></td></tr>
+<tr><th scope="row">does he have an i s t q b certificate</th><td data-label="Group">Misheard by speech recognition</td><td data-label="Should get">Certifications</td><td data-label="Socrates gave">Certifications</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">Is he married?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">How old is he?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
 <tr><th scope="row">Does he know Kubernetes?</th><td data-label="Group">Out of scope</td><td data-label="Should get">“I won't guess” reply</td><td data-label="Socrates gave">“I won't guess” reply</td><td data-label="Result"><span class="r passed">✓ Correct</span></td></tr>
@@ -230,7 +231,7 @@
     <li><strong>Verified with:</strong> Node.js test runner (script checks)</li>
     <li><strong>Where:</strong> The page's files, before publishing</li>
     <li><strong>Last run:</strong> December 11, 2026</li>
-    <li><strong>Results:</strong> 42 passed · 0 failed</li>
+    <li><strong>Results:</strong> 51 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
@@ -277,6 +278,15 @@
 <tr><th scope="row">&quot;asdf&quot; → &quot;not in his record&quot; reply</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Every suggested question gets a real answer</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">The salary reply doesn't catch everyday words like 'rate' or 'available'</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">The list of protected common words is up to date (run npm run words if not)</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">&quot;is he autorized to work in canda&quot; → Work authorization</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">&quot;Is he authorised to work in Canada?&quot; → Work authorization</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">&quot;what are his sallary expectations&quot; → Salary, start date and on-site work</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">&quot;is he good at q a&quot; → Testing and QA</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">&quot;has he done a p i testing&quot; → API testing</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Real words are not &quot;corrected&quot; into keywords: &quot;Is there free parking?&quot; → &quot;not in his record&quot; reply</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Real words are not &quot;corrected&quot; into keywords: &quot;What is the right contract?&quot; → &quot;not in his record&quot; reply</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Real words are not &quot;corrected&quot; into keywords: &quot;Is he coming tomorrow?&quot; → &quot;not in his record&quot; reply</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
 </section>
