@@ -83,7 +83,7 @@
   <header class="top">
     <h1>Test and eval results</h1>
     <p>Evals and automated tests of Gilberto's projects. Results are grouped by project, and each section names the tool that verified it. Only scores and pass/fail results are published here; Gilberto walks through the test code in interviews.</p>
-    <p class="totals">Socrates evals: 87.8% correct · Tests: 186 passed · 2 failed · the failures are real app bugs the tests found</p>
+    <p class="totals">Socrates evals: 87.8% correct · Tests: 187 passed · 2 failed · the failures are real app bugs the tests found</p>
   </header>
 <section class="project" id="socrates" aria-labelledby="socrates-h">
   <div class="project-head"><h2 id="socrates-h">Socrates · voice assistant evals</h2><a class="back" href="./#socrates">Back to Socrates</a></div>
@@ -320,15 +320,15 @@
 </section>
 <section class="project" id="planner" aria-labelledby="planner-h">
   <div class="project-head"><h2 id="planner-h">Clear Night Planner · stargazing calendar</h2><a class="back" href="./#planner">Back to Socrates</a></div>
-  <p class="totals">Tests: 7 passed · 0 failed</p>
+  <p class="totals">Tests: 8 passed · 0 failed</p>
 <section class="group" id="planner-smoke">
   <h3>Clear Night Planner in the browser</h3>
-  <p class="what">A smoke test of the published planner page: the calendar, picking a night, the sky filters, night vision mode, the sky events list, and no script errors while using it.</p>
+  <p class="what">A smoke test of the published planner page: the calendar, picking a night, the sky filters, the sky events list, event and viewing-spot photos, picking a viewing spot, and no script errors while using it.</p>
   <ul class="meta">
     <li><strong>Verified with:</strong> Playwright for Python</li>
     <li><strong>Where:</strong> Chromium 159.0.8154.6, desktop window</li>
-    <li><strong>Last run:</strong> December 9, 2026</li>
-    <li><strong>Results:</strong> 7 passed · 0 failed</li>
+    <li><strong>Last run:</strong> December 11, 2026</li>
+    <li><strong>Results:</strong> 8 passed · 0 failed</li>
   </ul>
   <table>
     <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
@@ -337,8 +337,9 @@
 <tr><th scope="row">The calendar shows every day of the month</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Picking a day updates the selected-night panel</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">A sky filter switches on and lists what's above the horizon</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
-<tr><th scope="row">Night vision mode turns on and off</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">Picking a sky event opens that night</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Every sky event and viewing spot photo loads</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
+<tr><th scope="row">Picking a viewing spot shows the sky from there</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
 <tr><th scope="row">No console or script errors</th><td data-label="Result"><span class="r passed">✓ Pass</span></td></tr>
     </tbody>
   </table>
