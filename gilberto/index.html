@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xy/WhyKwdBG13Pxg9SV1XCXtXCbkKXM4KmhosTiw6MU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1KuHKuX7/358PWh+92sOBuKTpo80tYNObmDNzfVR2yc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://socrates-match.socrates-match.workers.dev; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -433,7 +433,7 @@
 <footer>
   <p>Socrates answers only from Gilberto's résumé and projects; he won't make anything up. <a href="results.html">See how this page is tested</a>.</p>
   <p><strong>Accessibility:</strong> this page aims to meet WCAG 2.1 level AA. If anything is hard to use, or you'd like this information in another format, please contact Gilberto on LinkedIn.</p>
-  <p><strong>Privacy:</strong> nothing you type or say is stored or sent to Gilberto. If you use the microphone, your browser's own speech service turns it into text.</p>
+  <p><strong>Privacy:</strong> nothing you type or say is stored or sent to Gilberto. If you use the microphone, your browser's own speech service turns it into text. A question Socrates can't match by its words is sent to a Cloudflare service that finds the closest answer by meaning; it keeps nothing.</p>
   <p><a href="../">How Socrates works, and how his answers are evaluated</a>.</p>
 </footer>
 
@@ -1254,15 +1254,30 @@
       return near.length === 1 ? near[0] : w;
     }).join(" ") + " ";
   }
+  // A keyword match is "sure" when a specific (not generic) keyword matched an answer that isn't a weak catch-all.
+  // Questions that aren't sure can be passed to the meaning-based matcher (see askCloud).
+  const specific = (q, keys) => keys.some((k) => !GENERIC.has(k) && q.includes(" " + normalize(k).trim() + " "));
   function findAnswer(question) {
     const q = tidy(normalize(question));
-    let best = { score: 0 };
-    for (const t of TOPICS) { const s = score(q, t.keys) * (t.weak ? 0.3 : 1); if (s > best.score) best = { score: s, text: t.answer }; }
-    for (const e of EXPERIENCE) { const m = score(q, e.keys), s = m + 4; if (m && s > best.score) best = { score: s, text: spoken(e), card: e.id, tab: "tab-exp" }; }
-    for (const p of PROJECTS) { const m = score(q, p.keys), s = m + 4; if (m && s > best.score) best = { score: s, text: spoken(p), card: p.id, tab: "tab-ai" }; }
-    if (!best.score) return { text: FALLBACK };
+    let best = { score: 0 }, keys = [], weak = false;
+    for (const t of TOPICS) { const s = score(q, t.keys) * (t.weak ? 0.3 : 1); if (s > best.score) { best = { score: s, text: t.answer }; keys = t.keys; weak = !!t.weak; } }
+    for (const e of EXPERIENCE) { const m = score(q, e.keys), s = m + 4; if (m && s > best.score) { best = { score: s, text: spoken(e), card: e.id, tab: "tab-exp" }; keys = e.keys; weak = false; } }
+    for (const p of PROJECTS) { const m = score(q, p.keys), s = m + 4; if (m && s > best.score) { best = { score: s, text: spoken(p), card: p.id, tab: "tab-ai" }; keys = p.keys; weak = false; } }
+    if (!best.score) return { text: FALLBACK, sure: false };
     if (!best.card && /\b(ai|projects?|side)\b/.test(q)) best.tab = "tab-ai";
+    best.sure = !weak && specific(q, keys);
     return best;
+  }
+  // Turns the matcher's answer ID ("topic:<title>" or "card:<id>") into the same shape findAnswer returns.
+  function resolveMatch(id) {
+    if (typeof id !== "string") return null;
+    if (id.startsWith("topic:")) { const t = TOPICS.find((x) => x.title === id.slice(6)); return t ? { text: t.answer, sure: true, via: "meaning" } : null; }
+    if (id.startsWith("card:")) {
+      const c = id.slice(5), e = EXPERIENCE.find((x) => x.id === c), p = PROJECTS.find((x) => x.id === c);
+      if (e) return { text: spoken(e), card: e.id, tab: "tab-exp", sure: true, via: "meaning" };
+      if (p) return { text: spoken(p), card: p.id, tab: "tab-ai", sure: true, via: "meaning" };
+    }
+    return null;
   }
 
   // ---------- voice ----------
@@ -1471,11 +1486,43 @@
     clearTimeout(sparkleTimer);
     sparkleTimer = setTimeout(() => { body.dataset.sparkle = "off"; }, 2000);
   }
-  function ask(question) {
+  // Meaning-based matching (Cloudflare Worker, socrates-worker/ in the kenji repo). Only questions the
+  // keywords can't answer with confidence are sent; the Worker returns one of the answers above, or none.
+  // Any error or a slow reply (over 3 seconds) keeps the keyword result.
+  const MATCH_URL = "https://socrates-match.socrates-match.workers.dev/match";
+  async function askCloud(question) {
+    if (!MATCH_URL) return null;
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 3000);
+    try {
+      const res = await fetch(MATCH_URL, { method: "POST", body: question.slice(0, 300), signal: ctrl.signal,
+        headers: { "content-type": "text/plain" }, credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!res.ok) return null;
+      const out = await res.json();
+      if (out.match) return resolveMatch(out.match);
+      return out.refuse ? { text: FALLBACK, via: "meaning" } : null;   // not sure: keep the keyword answer
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+  }
+  let asking = 0;   // a newer question cancels an older one still waiting for the matcher
+  async function ask(question) {
     question = question.trim();
     if (!question) return;
     sparkle();
-    const found = findAnswer(question);
+    const turn = ++asking;
+    let found = findAnswer(question);
+    if (!found.sure && MATCH_URL) {
+      clearPoseTimers();
+      setPose("answer");
+      $("next").hidden = true;
+      showBubble(`You asked: ${question}`, "…");
+      setMood("thinking", "Thinking…");
+      showSocrates();
+      const better = await askCloud(question);
+      if (turn !== asking) return;
+      if (better) found = better;
+    }
+    giveAnswer(question, found);
+  }
+  function giveAnswer(question, found) {
     if (found.tab) selectTab($(found.tab));
     clearPoseTimers();
     setPose("answer");
