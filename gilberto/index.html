@@ -222,6 +222,9 @@
   footer p { margin: 0 0 6px; max-width: 760px; margin-inline: auto; }
   /* WCAG 2.2.2: visitors can pause all moving content */
   body[data-motion="paused"] *, body[data-motion="paused"] *::before, body[data-motion="paused"] *::after { animation-play-state: paused !important; transition: none !important; }
+  /* paused before Socrates is opened: skip his entrance instead of freezing it on its first (invisible) frame */
+  body[data-motion="paused"] .stage .holo, body[data-motion="paused"] .stage .bubble-wrap, body[data-motion="paused"] .stage .stage-bar,
+  body[data-motion="paused"] .stage .ask-label, body[data-motion="paused"] .stage .ask, body[data-motion="paused"] .stage .tools { animation: none !important; }
   /* filled violet pill for the main action */
   .btn {
     padding: 0 20px; min-height: 44px; border: 0; border-radius: 24px; background: var(--iris);
